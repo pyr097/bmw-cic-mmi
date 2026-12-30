@@ -5,8 +5,7 @@ stick. This is a fork of [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-
 and features of several other forks in one branch.
 
 > [!WARNING]
-> This merged version has not been tested in a car yet. Build the recovery stick too (`cic_cpl-recovery.zip`, made by
-> the same build) and keep it at hand for the first install.
+> **Use at your own risk.** Keep a stick with `cic_cpl-recovery.zip`, which removes CarPlay, at hand.
 
 > [!IMPORTANT]
 > **Before opening an issue, read the [FAQ](FAQ.md).** Report problems with this fork here, not to the original project.
