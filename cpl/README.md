@@ -233,6 +233,11 @@ Where the plugin cannot take the CIC's own side panels away (an untried HmiMain 
 where CarPlay was black with it, the switch does nothing: CarPlay runs as without it, and `plugin.log` says
 `no popups over CarPlay`.
 
+Some messages (the key warning, for example) close CarPlay's page and leave the CIC's own screen behind. CarPlay comes back
+by itself once such a message is gone, with or without this setting, unless you went elsewhere in the meantime. This needs
+an HmiMain the plugin knows the messages of (B1107 and B1203 so far): `plugin.log` says `CIC messages: CarPlay comes back
+after one that closed it` with 0 there.
+
 ## Languages
 
 The CarPlay page follows the language set on the CIC: the button labels, the status line and the Settings, "Dark mode"
