@@ -43,6 +43,7 @@ branch `milestone` as of 30 December 2026 (commit `11a51cf`), which is newer tha
 - Support for the Rolls-Royce HmiMain `CIC_L5 B1107-501-1123B`.
 - The install menu shows whether `SVS` and `MIC_OVER_MOST` are coded right (source only, see the table above).
 - The install menu offers CarPlay only, and leaves other plugins on the CIC alone.
+- Works next to an Android Auto plugin on the same CIC: [how to use both](#android-auto-and-carplay-together).
 
 **Security and tests**
 
@@ -56,6 +57,53 @@ branch `milestone` as of 30 December 2026 (commit `11a51cf`), which is newer tha
 - Corrected Russian texts, more FAQ answers, and a README for CarPlay only.
 
 [`CHANGELOG.md`](CHANGELOG.md) has the full list, and what was left out and why.
+
+## Install
+
+**Download the zips from the [releases page](https://github.com/pyr097/bmw-cic-mmi/releases)**, or
+[build them yourself](cpl/README.md#building-the-stick). Do not use the green **Code → Download ZIP** button: that is the
+source code.
+
+You need a **CIC HIGH** with the [coding below](#required-cic-coding). NBT, NBT EVO, CIC MID and CCC are not supported.
+
+1. Extract `cic_cpl-<version>.zip` to the root of an empty FAT32 USB stick.
+2. Start the car and wait until the CIC has **fully started**.
+3. Plug in the stick. There is no progress screen. Do not switch the car off or pull the stick: the CIC restarts by itself
+   when it is done.
+4. Unplug the stick, plug in your iPhone, open **Multimedia → Apple CarPlay** and select **Connect**.
+
+The report is in `CPLINSTALL.TXT` on the stick. To update, install the new zip the same way.
+
+**Remove it** with `cic_cpl-recovery.zip` on an empty FAT32 stick, plugged in the same way. It copies the logs to the stick
+first.
+
+## Android Auto and CarPlay together
+
+You can have both on one CIC, together with [AAPlugin](https://github.com/pyr097/bmw-cic-androidauto) (Android Auto). Each
+has its own entry under **Multimedia**. Only one can run at a time.
+
+**Install both**
+
+1. Install one, and wait until the CIC has restarted.
+2. Empty the stick, extract the other zip to it, and install that one the same way.
+
+Never put both zips on one stick: they use the same file names, so one would overwrite the other. The order does not matter.
+
+**Switch between them**
+
+| You used | You want | Do this |
+| --- | --- | --- |
+| CarPlay | Android Auto | Press **Disconnect** in CarPlay, wait until it has closed, then open Android Auto. No restart |
+| Android Auto | CarPlay | Press **Connect** in CarPlay and choose **Restart now**. After the restart CarPlay connects by itself |
+
+If you open Android Auto while CarPlay still runs, CarPlay closes itself and offers a restart. The picture can freeze until
+then.
+
+**Settings to check in Android Auto**
+
+- **Wireless:** one Wi-Fi dongle serves only one of them. Turn this off to use wireless CarPlay. Leave it on for wireless
+  Android Auto, and use CarPlay by cable.
+- **Autoconnect:** when on, an Android phone can start Android Auto while CarPlay runs. Turn it off if you do not want that.
 
 ## Getting the sources
 

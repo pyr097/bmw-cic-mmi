@@ -116,19 +116,8 @@ The music is turned down to the car's navigation prompt volume. Turn the volume 
 
 ### Can I use Android Auto and CarPlay on the same CIC?
 
-Yes, one at a time. This fork installs CarPlay only and leaves an Android Auto plugin on the CIC alone.
-
-- **CarPlay first, then Android Auto:** press **Disconnect** in CarPlay, wait until it has closed, then open Android Auto.
-  No restart is needed. If you open Android Auto while CarPlay still runs, CarPlay closes itself and offers to restart the
-  CIC; the picture can freeze until then.
-- **Android Auto first, then CarPlay:** **Connect** opens a page that offers to restart the CIC. After the restart CarPlay
-  connects by itself. Auto-open does not start CarPlay until then.
-
-An automatic start in Android Auto (its Autoconnect) can also open it while CarPlay runs. Turn it off there if that
-bothers you.
-
-One wireless dongle can serve only one of them. For wireless CarPlay, turn **Wireless** off in the Android Auto plugin. For
-wireless Android Auto, use CarPlay by cable.
+Yes, one at a time: see [Android Auto and CarPlay together](README.md#android-auto-and-carplay-together). This fork installs
+CarPlay only and leaves an Android Auto plugin on the CIC alone.
 
 ### What do I put in an issue?
 
