@@ -373,8 +373,9 @@
 #define CICPLAY_IN_TILT 2
 /* Which side the driver sits on, told to the phone in /info's rightHandDrive at
  * session start (iOS puts CarPlay's dock on the driver's side). One digit: 0
- * LHD, 1 RHD; missing or anything else = 0. Set from the stick
- * (CPLSET/drive.txt), read by libcicplay at each Connect. */
+ * LHD, 1 RHD; missing or anything else = 0. Set by the installer (the stick's
+ * CPLSET/drive.txt, else the car's coding when there is none here yet) and by
+ * the install menu's Config, read by libcicplay at each Connect. */
 #define CPL_DRIVE_TXT CPL_DIR "/drive.txt"
 /* The 5 GHz channel of the dongle's Wi-Fi, 36 or 149; missing or anything else = 36. Some phones do not see 36 (seen: an
  * iPhone in Indonesia, #419). Only these two: the 40 MHz channel is always made with the one above. Set from the stick
