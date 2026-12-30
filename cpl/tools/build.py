@@ -29,7 +29,7 @@ Result: DIR/usb/                    copy its contents to the root of a FAT32 USB
           CPLSET/                   settings from cpl/stick/CPLSET/
           ICONS/                    OEM exit icons from ICONS_DIR
           MFI/                      MFi identity from MFI_DIR (when set; not in the zip)
-          VERSION                   CPL_VERSION (cpl/src/cic/cpl_paths.h, YYYY.M.D)
+          VERSION                   CPL_VERSION (cpl/src/cic/cpl_paths.h, YYYY.M.D or YYYY.M.D.N)
         DIR/cic_cpl-<version>.zip   release zip (stick without MFI/)
         DIR/cic_cpl-recovery.zip    standalone CarPlay uninstall/recovery stick
 """
@@ -132,8 +132,8 @@ def version():
     for line in (SRC / 'cic/cpl_paths.h').read_text().splitlines():
         if line.startswith('#define CPL_VERSION'):
             ver = line.split('"')[1]
-            if not re.fullmatch(r'\d{4}\.\d{1,2}\.\d{1,2}', ver):
-                raise SystemExit(f'CPL_VERSION {ver!r} is not a date YYYY.M.D')
+            if not re.fullmatch(r'\d{4}\.\d{1,2}\.\d{1,2}(\.\d{1,2})?', ver):
+                raise SystemExit(f'CPL_VERSION {ver!r} is not a date YYYY.M.D, or YYYY.M.D.N for another release that day')
             return ver
     raise SystemExit('CPL_VERSION not found')
 
