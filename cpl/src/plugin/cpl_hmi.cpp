@@ -801,6 +801,8 @@ static const IbaProfile* iba_profile_select() {
 static int auto_busy_control();
 static void auto_tick(void*);
 static void dark_tick(long);
+static void hold_tick(long);
+static long hold_wake_ms(long);
 static int auto_is_shutdown();
 static void auto_fail_control(const char*);
 static const char* volatile g_iba_msg = "";
@@ -2889,6 +2891,8 @@ static void handle_phone_request_ui(void* app, NativeBackend& b, long now) {
 }
 static void pos_ask_tick();
 static void auto_tick(void* app) {
+    /* First: what it posts (cic_home, Siri's 0x31) is done in this tick. Not in an aborted one: posting clears the abort. */
+    if (!g_auto_abort) hold_tick(mono_ms());
     pthread_mutex_lock(g_auto_mtx);
     int command = g_auto_command; g_auto_command = 0; int abort = g_auto_abort;
     int again = command == 4 && g_auto_again; g_auto_again = 0;
@@ -3077,6 +3081,8 @@ static void* auto_worker(void*) {
                               !g_auto_command && !g_hmi_jobs && !voice_needs_tick() && !prompt_needs_tick();
             pthread_mutex_unlock(g_auto_mtx);
             pause.tv_nsec = starting ? 50000000 : hidden_idle ? 500000000 : 250000000;
+            long hold = hold_wake_ms(mono_ms());                  /* a held button's action is due before that */
+            if (hold >= 0 && hold * 1000000L < pause.tv_nsec) pause.tv_nsec = hold * 1000000L;
             nanosleep(&pause, 0);
         }
     }
@@ -4393,8 +4399,8 @@ static int key_hook_panel(void* self, void* msg) { return key_hook(1, self, msg)
  * (AUX IN) is the source the cluster says "AUX active. Steer. wheel switch controls inactive!", as with any AUX source,
  * but the head unit still gets its messages. Down is next, as in a track list.
  * Turn (mfl_wheel=skip, mfl_wheel_inverted=1 turns it the other way round, or mfl_wheel_up / mfl_wheel_down): a tap of that direction's action once a flick, or one knob
- * step for every message with a step (knob). Push (mfl_wheel_press, held 700 ms or longer: mfl_wheel_hold): a tap of
- * its action on the release. A media action (play_pause, play, pause, next, prev) needs 0x80 ours and listed, no Siri
+ * step for every message with a step (knob). Push: a tap of mfl_wheel_press on the release, or of mfl_wheel_hold once it
+ * has been down for 700 ms (hold_tick). A media action (play_pause, play, pause, next, prev) needs 0x80 ours and listed, no Siri
  * or call sound on and no skip key held; any other is gated as on the other steering-wheel buttons (btn_act_ready).
  * While the gates of both directions (of push and hold) are open the wheel is CarPlay's alone: the message is decoded
  * without HmiMain's listeners (key_quiet_*), so the cluster does not react. Otherwise HmiMain's handler
@@ -4435,7 +4441,9 @@ static int roller_hook(int push, void* self, void* msg) {
     if (push) key_quiet_note(in, ours, raw == 1);
     if (g_rol_q[push].valid) ok = ours && ok;              /* sent only what BMW did not get, and only while still open */
     unsigned long now = (unsigned long)mono_ms();
+    int was_down = g_rol.down;
     int act = push ? roller_push(&g_rol, self, raw, now) : roller_turn(&g_rol, self, (unsigned)raw, now);
+    if (push) roller_push_arm(&g_rol, was_down, ok && roller_push_act(1) != CPL_ACT_STOCK);
     int send = CPL_ACT_STOCK;
     if (push) { if (act) send = roller_push_act(act == ROLLER_LONG_PUSH); }
     else if (g_rol.step) {
@@ -4474,6 +4482,7 @@ static void roller_install(void* self) {
         }
         if (data) {
             g_rol_data[k] = data; g_rol_orig[k] = h; g_rol_slot[k] = slot;
+            if (k) g_rol.down = 0;                         /* a hook still running at the last restore may have set it */
             *slot = (unsigned long)(k ? &roller_hook_push : &roller_hook_turn);   /* one aligned store */
             clog_val(k ? "roller push hook, value at this +" : "roller turn hook, value at this +", (int)data);
         } else clog_val(k ? "roller push hook off, handler" : "roller turn hook off, handler", (int)h);
@@ -5046,6 +5055,115 @@ static void roller_send(int push, int act) {
     const char* tag = push ? "roller push" : "roller turn";
     btn_press_act(&g_rol_btn, act, tag);
     mfl_btn_up(&g_rol_btn, tag);
+}
+/* ---- steering-wheel MODE: mfl_mode (short press), mfl_mode_hold (held for ROLLER_PUSH_MS), both stock by default ----
+ * CPxyControlElementsMFL::CSpecialFunctionButton, and CSpecialFunctionButton2, which HmiMain's audio menu takes as MODE
+ * too: CMainMenuAudioController::onPushSpecialFunctionButton[2] sends the controller key MODE (0x34) when it is let go,
+ * and that switches between the radio and the last CD / Multimedia source. Only the first also goes to the cluster's
+ * CICControlElementsMFLController.
+ * Read in HmiMain B1107-501-1123S. Their handler is the voice key's code (ptt_scan finds its functions, no addresses per
+ * build), the value at this + 124: 1 pushed, 0 let go. While CarPlay can act on both actions (a media action needs its
+ * audio to be the source, as on the scroll wheel) a press is CarPlay's alone, decoded without HmiMain's listeners
+ * (key_quiet_*), so the source stays. The held action goes once the button has been down for ROLLER_PUSH_MS (hold_tick),
+ * the short one when it is let go before that, never both. Such a press also does not end a BMW voice dialog
+ * (CSpeechActivationFilter) and is not counted by CMFLKeysController. Both buttons share one timer: a press reported on
+ * both is one action, and the other button's press within ROLLER_OWNER_MS is ignored. Otherwise HmiMain's handler runs
+ * and the phone gets nothing. A handler ptt_scan does not know gets no hook. */
+static const char* const kModeVtable[2] = {"_ZTVN22CPxyControlElementsMFL22CSpecialFunctionButtonE",
+                                           "_ZTVN22CPxyControlElementsMFL23CSpecialFunctionButton2E"};
+static unsigned long* g_mode_slot[2] = {0, 0};
+static unsigned long g_mode_orig[2] = {0, 0};      /* kept after restore: a call may still be on its way */
+static Roller g_mode_rol;                          /* .bss: its push half times the press, for both buttons */
+static KeyQuiet g_mode_q[2];
+static MflBtnState g_mode_btn;
+static int g_mode_logged = 0;
+static int mode_act(int held) { return (int)btn_cfg()->action[held ? CPL_BTN_MFL_MODE_HOLD : CPL_BTN_MFL_MODE]; }
+static int mode_hook(int k, void* self, void* msg) {
+    int op = *((const unsigned char*)msg + 8);             /* before the handler: 12 is a status message */
+    int src = roller_source_ok();
+    int ok = act_ready(mode_act(0), src) && act_ready(mode_act(1), src);
+    QuietInst* in = op == 12 ? key_quiet_inst(&g_mode_q[k], self) : 0;
+    int ours = key_quiet_take(&g_mode_q[k], in, ok);
+    int rc = ours ? key_quiet_decode(&g_mode_q[k], self, msg) : ((MsgHandler)g_mode_orig[k])(self, msg);
+    if (op != 12 || rc != 1) return rc;
+    int raw = *(const int*)((const char*)self + g_mode_q[k].data);
+    key_quiet_note(in, ours, raw == 1);
+    ok = ours && ok;                                       /* sent only what BMW did not get, and only while still open */
+    int was_down = g_mode_rol.down;
+    int act = roller_push(&g_mode_rol, self, raw, (unsigned long)mono_ms());
+    roller_push_arm(&g_mode_rol, was_down, ok && mode_act(1) != CPL_ACT_STOCK);
+    int send = act ? mode_act(act == ROLLER_LONG_PUSH) : CPL_ACT_STOCK;
+    if (g_logs && g_mode_logged < 400) {
+        char t[128]; unsigned n = put_str(t, 0, k ? "KEY mode2 push=" : "KEY mode push="); n = put_int(t, n, raw);
+        n = put_str(t, n, " proxy="); n = put_hex(t, n, (unsigned long)self);
+        n = put_str(t, n, act == ROLLER_SHORT_PUSH ? " short push" : act == ROLLER_LONG_PUSH ? " long push" : " -");
+        if (send != CPL_ACT_STOCK) { n = put_str(t, n, " "); n = put_str(t, n, cpl_action_name(send)); }
+        n = put_str(t, n, ours ? " (CarPlay's)" : " (BMW's)"); t[n] = 0; clog(t);
+        ++g_mode_logged;
+    }
+    if (ok && send != CPL_ACT_STOCK) {
+        btn_press_act(&g_mode_btn, send, "mode");
+        mfl_btn_up(&g_mode_btn, "mode");
+    }
+    return rc;
+}
+static int mode_hook_1(void* self, void* msg) { return mode_hook(0, self, msg); }
+static int mode_hook_2(void* self, void* msg) { return mode_hook(1, self, msg); }
+static void mode_install(void* self) {
+    if (mode_act(0) == CPL_ACT_STOCK && mode_act(1) == CPL_ACT_STOCK) {
+        clog("mode hook disabled by config (stock)");
+        return;
+    }
+    for (int k = 0; k < 2; ++k) {
+        if (g_mode_slot[k]) continue;
+        unsigned long* vt = self ? (unsigned long*)dlsym(self, kModeVtable[k]) : 0;
+        unsigned long* slot = vt ? vt + 8 : 0;             /* vtable symbol + 32 bytes */
+        unsigned long h = slot ? *slot : 0;
+        int ok = tui_code_ptr(h);                          /* HmiMain's code, not another plugin's hook */
+        if (ok) {
+            key_quiet_find(&g_mode_q[k], h, 3, k ? "mode2" : "mode");
+            ok = g_mode_q[k].valid != 0;                   /* without its functions BMW would switch the source too */
+        }
+        if (ok) {
+            g_mode_orig[k] = h; g_mode_slot[k] = slot;
+            g_mode_rol.down = 0;                           /* as in roller_install */
+            *slot = (unsigned long)(k ? &mode_hook_2 : &mode_hook_1);   /* one aligned store */
+        }
+        clog_val(k ? "mode2 hook" : "mode hook", ok ? 1 : (int)h);
+    }
+    g_mode_logged = 0;
+}
+static void mode_restore() {
+    for (int k = 0; k < 2; ++k) {
+        if (!g_mode_slot[k]) continue;
+        if (*g_mode_slot[k] == (unsigned long)(k ? &mode_hook_2 : &mode_hook_1)) *g_mode_slot[k] = g_mode_orig[k];
+        g_mode_slot[k] = 0;
+        key_quiet_reset(&g_mode_q[k]);
+    }
+    g_mode_rol.down = 0;
+}
+/* ---- a held push (the scroll wheel's, MODE) sends its action while it is still down ----
+ * The proxies only say pushed and let go, so the time is taken here: HMI thread, every tick. auto_worker wakes for the
+ * moment it is due (hold_wake_ms). The conditions are the hook's, now. If no tick comes in time (the executor is late,
+ * or nothing of ours ticks), the release sends it (roller_push). */
+static void hold_send(Roller* r, MflBtnState* st, int press, int held, const char* tag, long now) {
+    if (roller_push_left(r, (unsigned long)now) != 0) return;
+    int src = roller_source_ok();
+    if (!act_ready(press, src) || !act_ready(held, src)) return;
+    r->sent = 1;
+    clog_val("KEY held, still down: its action goes now, ms", (int)((unsigned long)now - r->down_ms));
+    btn_press_act(st, held, tag);
+    mfl_btn_up(st, tag);
+}
+static void hold_tick(long now) {
+    hold_send(&g_rol, &g_rol_btn, roller_push_act(0), roller_push_act(1), "roller push", now);
+    hold_send(&g_mode_rol, &g_mode_btn, mode_act(0), mode_act(1), "mode", now);
+}
+/* The worker's thread: ms until the next held action is due (a little more, so that it is then), -1 if none is to come. */
+static long hold_wake_ms(long now) {
+    long a = roller_push_left(&g_rol, (unsigned long)now), b = roller_push_left(&g_mode_rol, (unsigned long)now);
+    if (a <= 0 || (b > 0 && b < a)) a = b;
+    return a > 0 ? a + 5 : -1;
 }
 /* A skip key's state: 1 = next pressed, 2 = previous pressed, 0 = released (every state arrives twice). */
 static void key_send(int which, int v) {
@@ -6472,6 +6590,7 @@ static void keys_install() {
         if (ok && g_kh_next[k]) clog_val(k ? "keys panel: in front of another plugin's hook" : "keys mfl: in front of another plugin's hook", (int)g_kh_next[k]);
     }
     roller_install(self);
+    mode_install(self);
     dark_install(self);
     tuiv_install(self);
     page_prop_install(self);
@@ -6491,6 +6610,7 @@ static void keys_restore() {
     for (int k = 0; k < 2; ++k)
         if (g_key_btn[k].swallowed || g_key_btn[k].held_btn_p1) mfl_btn_release_held(&g_key_btn[k], "skip key", "session end");
     roller_restore();
+    mode_restore();
     dark_restore();
     ptt_restore();
     tel_restore();
