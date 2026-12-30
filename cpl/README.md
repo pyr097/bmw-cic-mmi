@@ -92,10 +92,10 @@ If your HmiMain or DSP image is not listed:
 
 ## Wireless
 
-Wireless CarPlay needs a USB Wi-Fi + Bluetooth dongle with the Realtek **RTL8821CU** chip. Tested: TP-Link Archer
-T2UB Nano. Other RTL8821CU Wi-Fi + Bluetooth dongles are mostly untested, and only recognised with one of Realtek's
-own USB IDs (`0bda:c820` and a few more, see `is_rtl8821cu()` in `src/cic/usb_rtl8821cu_qnx.c`). Dongles with other
-Realtek chips (RTL8811CU, RTL8812BU, RTL8188 and so on) are not supported.
+Wireless CarPlay needs a USB Wi-Fi + Bluetooth dongle with the Realtek **RTL8821CU** chip. Tested: TP-Link Archer T2UB
+Nano and T600UB Nano. Other RTL8821CU Wi-Fi + Bluetooth dongles are mostly untested, and only recognised with one of
+Realtek's own USB IDs (`0bda:c820` and a few more, see `is_rtl8821cu()` in `src/cic/usb_rtl8821cu_qnx.c`). Dongles with
+other Realtek chips (RTL8811CU, RTL8812BU, RTL8188 and so on) are not supported.
 
 The dongle's Wi-Fi is on channel 36 (5 GHz). Some phones do not see that channel (seen so far with an iPhone in
 Indonesia): it pairs over Bluetooth, then stays at "Connecting", and the dongle's Wi-Fi is not in the iPhone's list
