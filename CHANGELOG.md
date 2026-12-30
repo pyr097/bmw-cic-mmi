@@ -6,7 +6,7 @@ brackets is the original one; its author is kept in the git history.
 ## 2026.12.30
 
 Based on the original's `milestone` branch at `11a51cf` (30 December 2026), which already has everything in its release
-2026.12.19 and the fixes made after it. Not tested in a car yet.
+2026.12.19 and the fixes made after it.
 
 ### Fixed
 
