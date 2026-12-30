@@ -360,6 +360,10 @@ def exe(name):
     return name + '.exe' if os.name == 'nt' else name
 
 
+class CompilerCrash(SystemExit):
+    """gcc itself crashed (internal compiler error), also when tried again."""
+
+
 class Tool:
     def __init__(self):
         if 'QNX_HOST' not in os.environ or 'QNX_TARGET' not in os.environ:
@@ -374,14 +378,17 @@ class Tool:
 
     def run(self, tool, args):
         cmd = [str(self.bin / exe(tool))] + [str(a) for a in args]
+        crashes = 0
         for _ in range(10):  # the old cygwin toolchain fails transiently on fork
             r = subprocess.run(cmd, env=self.env, cwd=ROOT, capture_output=True, text=True)
             if r.returncode == 0:
                 return r.stdout + r.stderr
-            if not any(k in r.stderr for k in ('fork', 'heap allocated', 'died')):
+            crashed = 'internal compiler error' in r.stderr
+            crashes += crashed
+            if crashes >= 3 or not (crashed or any(k in r.stderr for k in ('fork', 'heap allocated', 'died'))):
                 break
             time.sleep(0.3)
-        raise SystemExit(f'FAILED: {" ".join(cmd)}\n{r.stdout}{r.stderr}')
+        raise (CompilerCrash if crashed else SystemExit)(f'FAILED: {" ".join(cmd)}\n{r.stdout}{r.stderr}')
 
 
 def stub_lib(t, out, soname, names):
@@ -404,6 +411,30 @@ def version_flags(b, lib, ver):
     return ['-include', rel(h)]
 
 
+def compile_one(t, f, o, flags):
+    """One source. gcc 3.3.5 can crash on a function at -O2 with inlining (seen on monocypher's blake2b_compress, on
+    Windows 11): that file then gets fewer optimisations, in this order. An ordinary error is not tried again."""
+    inline, frame = '-finline-functions', '-fomit-frame-pointer'
+    less = [x for x in flags if x != inline]
+    least = [x for x in less if x != frame]
+    tries = []
+    for fl in (flags, less, least, ['-Os' if x == '-O2' else x for x in least]):
+        if fl not in tries:
+            tries.append(fl)
+    for i, fl in enumerate(tries):
+        try:
+            t.run('ntosh-gcc-3.3.5', fl + ['-c', rel(f), '-o', o])
+        except CompilerCrash:
+            if i + 1 == len(tries):
+                raise
+            print(f'  gcc crashed on {f.name}: trying fewer optimisations', flush=True)
+            continue
+        if i:
+            opts = ' '.join(x for x in fl if x in ('-O2', '-Os', inline, frame))
+            print(f'  {f.name}: built with {opts}', flush=True)
+        return
+
+
 def compile_all(t, srcs, obj, flags, deps=()):
     """deps: headers outside the sources' own trees that every object depends on (a change rebuilds them all)."""
     obj.mkdir(parents=True, exist_ok=True)
@@ -416,7 +447,7 @@ def compile_all(t, srcs, obj, flags, deps=()):
         o = obj / (f.parent.name + '_' + f.stem + '.o')
         if (not stamp.exists() or not o.exists() or o.stat().st_mtime < max(f.stat().st_mtime, newest_dep)
                 or f.is_relative_to(ROOT)):
-            t.run('ntosh-gcc-3.3.5', flags + ['-c', rel(f), '-o', o])
+            compile_one(t, f, o, flags)
         objs.append(o)
     stamp.touch()
     return objs
