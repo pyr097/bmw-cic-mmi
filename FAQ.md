@@ -127,7 +127,8 @@ The music is turned down to the car's navigation prompt volume. Turn the volume 
 
 ### Can I use Android Auto and CarPlay on the same CIC?
 
-Yes, one after the other without a reboot. See [`cpl/README.md`](cpl/README.md#android-auto-on-the-same-cic).
+Yes, one after the other without a reboot. End the CarPlay session (Disconnect) before you start Android Auto. This fork
+only works on CarPlay.
 
 ### What do I put in an issue?
 

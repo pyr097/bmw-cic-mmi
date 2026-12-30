@@ -3231,20 +3231,25 @@ static volatile int g_live_again = 0;
  * links again and reboots it once when it is stuck (g_dsp_stale), "off" takes the link away and reboots it to BMW's
  * image. No reboot ever runs while a cicaalive drives the DSP (ours: g_dsp_pid; another: foreign_live), nor while a
  * disc's player may hold it (disc_active: a disc source in the connection table, or the table not read yet). */
+/* A display start that waits for this close would begin on the stuck DSP: the poll thread asks for it again, after the
+ * reboot (dsp_gate). */
+static void begin_wait_again() {
+    if (!g_v.begin_wait) return;
+    g_v.begin_wait = 0; g_live_again = 1;
+    clog("the waiting display start is asked for again after the DSP's reboot");
+}
 static void live_exit_seen(int st) {
     clog_status("cicaalive ended", st);
     if (WIFSIGNALED(st)) {   /* killed or crashed in the middle of its DSP streams */
         dsp_set_stale(1);
         clog_val("[cpl.dsp.live_signaled] cicaalive ended by a signal (cicaalive.log has its last lines): the next session reboots the DSP; signal", WTERMSIG(st));
+        begin_wait_again();
         return;
     }
     if (st != (CPL_LIVE_EXIT_DSP_STUCK << 8)) return;   /* exited with it (a wait status, as dspload's below) */
     dsp_set_stale(1);
     clog("cpl.dsp.stuck: cicaalive left the DSP stuck (cicaalive.log has why): the next session reboots it");
-    if (g_v.begin_wait) {   /* a display start that waits for this close: asked for again, after the reboot (dsp_gate) */
-        g_v.begin_wait = 0; g_live_again = 1;
-        clog("the waiting display start is asked for again after the DSP's reboot");
-    }
+    begin_wait_again();
 }
 static int g_dspload_pid = 0;      /* a dspload that had not ended in 20 s: waited for, never a second one beside it */
 static long g_dspload_ms = 0;      /* mono_ms() at its spawn */

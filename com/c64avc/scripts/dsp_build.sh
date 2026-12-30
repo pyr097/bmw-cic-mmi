@@ -28,6 +28,7 @@ case "$IMAGE" in
 2026684) O=$BUILD/dsp-2026684-c64avc; ORG=0x819f70e0; ORGLEN=0x00108f20; IMGP=-DIMG_2026684 ;;
 *) echo "dsp_build: unknown IMAGE $IMAGE" >&2; exit 1 ;;
 esac
+PY=${PYTHON:-python3}   # cpl/tools/build.py gives its own: Windows has no python3
 T=${TI_CGT:?dsp_build: set TI_CGT to the TI C6000 code generation tools 7.4.24}
 [ -x "$T/bin/cl6x" ] || { echo "dsp_build: no cl6x in $T/bin (set TI_CGT)" >&2; exit 1; }
 SV=STOCK_IMAGE_$IMAGE
@@ -96,10 +97,10 @@ grep -E '^\.c64avc_hot2|^\.c64avc_l2const|^\.c64avc_hot|^\.c64avc_intra_cold|^\.
 sed "s/origin = 0x819f30e0, length = 0x004ccf20/origin = $ORG, length = $(printf '0x%08x' $((0x81ec0000 - ORG)))/" \
     "$ROOT/shim/blob/blob.hex.cmd" > "$O/blob.hex.cmd"
 (cd "$O" && "$T/bin/hex6x" "$O/blob.hex.cmd" > hex.log 2>&1) || { cat "$O/hex.log"; exit 1; }
-END=$("$T/bin/nm6x" "$O/blob.out" | awk '$3=="_blob_end"{print $1}')
+END=$("$T/bin/nm6x" "$O/blob.out" | tr -d '\r' | awk '$3=="_blob_end"{print $1}')
 LEN=$(( 0x$END - ORG ))
 echo "c64avc blob $ORG..0x$END = $LEN bytes"
-python3 -I "$ROOT/scripts/wordswap.py" "$O/blob.bin" "$O/blob_be.bin" "$LEN"
+"$PY" -I "$ROOT/scripts/wordswap.py" "$O/blob.bin" "$O/blob_be.bin" "$LEN"
 ls -l "$O/blob.out" "$O/blob.bin" "$O/blob_be.bin"
 # the facts the image patch needs (checked against the stock image when it is there)
-python3 -I "$ROOT/scripts/blob_patch.py" --image "$IMAGE" "$O" ${STOCK:+"$STOCK"}
+"$PY" -I "$ROOT/scripts/blob_patch.py" --image "$IMAGE" "$O" ${STOCK:+"$STOCK"}

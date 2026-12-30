@@ -338,10 +338,13 @@ size_t bt_sdp_client_build_iap2_req(uint16_t tid, uint8_t *out, size_t out_cap)
     return o;
 }
 
+#define SDP_SCAN_DEPTH 8u /* nested sequences followed; a real answer has 4 */
 /* Recursively scans SDP Data Elements for DES { UUID16(0x0003), uint8(ch) }. */
-static int scan_rfcomm_ch(const uint8_t *p, size_t len)
+static int scan_rfcomm_ch(const uint8_t *p, size_t len, unsigned depth)
 {
     size_t i = 0;
+    if (depth > SDP_SCAN_DEPTH) /* as deep as the phone likes otherwise, on the ACL thread's stack */
+        return -1;
     while (i < len) {
         uint8_t hdr = p[i++];
         uint8_t type = hdr >> 3;
@@ -378,7 +381,7 @@ static int scan_rfcomm_ch(const uint8_t *p, size_t len)
                 if (ch >= 1 && ch <= 30)
                     return ch;
             }
-            int nested = scan_rfcomm_ch(p + i, elen);
+            int nested = scan_rfcomm_ch(p + i, elen, depth + 1u);
             if (nested > 0)
                 return nested;
         }
@@ -397,5 +400,5 @@ int bt_sdp_client_parse_rfcomm_ch(const uint8_t *rsp, size_t rsp_len)
     uint16_t list_bytes = get_be16(rsp + 5);
     if ((size_t)list_bytes + 2u > plen)
         return -1;
-    return scan_rfcomm_ch(rsp + 7, list_bytes);
+    return scan_rfcomm_ch(rsp + 7, list_bytes, 0);
 }

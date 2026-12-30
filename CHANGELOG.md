@@ -1,0 +1,63 @@
+# Changelog
+
+Changes in this fork, compared with [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi). The commit in
+brackets is the original one; its author is kept in the git history.
+
+## 2026.12.30
+
+Based on the original's `milestone` branch at `11a51cf` (30 December 2026), which already has everything in its release
+2026.12.19 and the fixes made after it. Not tested in a car yet.
+
+### Fixed
+
+From [frvnzz](https://github.com/frvnzz/bmw-cic-mmi):
+
+- CarPlay's picture goes when the radio stops it, and covers its page until the next one is drawn (`7793d1b`, `4b4eb84`, `b82b489`).
+- No empty CarPlay page after coming back and leaving again (`8f80fad`).
+- CarPlay stays when its page is back just after the picture went (`bb96211`).
+- "Video input failed" shows again when `auxsrc` failed (`2b88890`).
+- The microphone waits for the speech language from its first request on, and Connect works while the language is put back (`631875b`, `0bbdda2`, `e962456`).
+- The installer can run again when CarPlay has never been loaded (`2c44712`).
+- CIC messages over CarPlay do nothing on HmiMain B0909-500-0920E, where CarPlay was black with them (`297c3f4`).
+- A long log line cannot write past its buffer (`b5dd6d5`).
+- Choosing a phone during a call to another one cannot read outside the list (`f7a3905`).
+- A saved pair record without a SystemBUID is dropped (`010e654`).
+- A closed usbmux connection gives its buffer back (`a4a56f0`).
+- `/feedback` and `/info` survive a failed allocation (`119e6c6`).
+- `libcicplay.so` links with GCC 13 too (`39b2f1b`).
+
+New in this fork:
+
+- If the video helper (`cicaalive`) crashes or is killed while a new display start waits for it to close, the DSP is restarted before that start. The original covered only the helper's own "DSP stuck" exit. The idea is from frvnzz's `70d480a`.
+
+### Added
+
+From [frvnzz](https://github.com/frvnzz/bmw-cic-mmi):
+
+- `mfl_mode` and `mfl_mode_hold` in `buttons.txt` give the steering wheel's MODE button CarPlay actions; both are off by default (`2248781`).
+- A held MODE button or scroll wheel acts at 0.7 s, not when it is let go (`a1c6288`).
+- `wifichannel.txt` sets the channel of the dongle's Wi-Fi, 36 or 149 (`621438a`).
+- Support for HmiMain `CIC_L5 B1107-501-1123B` (Rolls-Royce), with dark mode and the speech language (`e7be917`, `fa8f0ac`, `37f61f0`).
+- The install menu shows whether `SVS` and `MIC_OVER_MOST` are coded right (`d13e7a5`).
+- Fuzz tests for the code that takes input from the phone (`b2c30f5`).
+
+### Security
+
+- Monocypher 4.0.3, for its fix of a timing leak in Ed25519 signing (frvnzz, `6747756`).
+- The Bluetooth service reply parser stops at 8 nested levels (from [zedspeirs-main](https://github.com/zedspeirs-main/bmw-cic-mmi), part of `562b824`).
+
+### Changed
+
+- Clearer and corrected Russian texts (Max Val, [Smart-Zeppelin](https://github.com/Smart-Zeppelin/bmw-cic-mmi), `ad821f0`).
+- The build runs from Windows PowerShell: it finds Git for Windows' bash (or `BASH_EXE`), uses the Python it was started with, and writes no Windows line ends to the stick.
+- The version is 2026.12.30, so logs show which build is installed.
+- READMEs: CarPlay only, in English only, with credits and what changes from the original.
+- FAQ and README corrections: known limits, BimmerCode names, the TP-Link T600UB Nano, "Connecting" on wireless (frvnzz, `debc72f`, `851f95b`, `9dfda61`, `b72dda0`, `bb941d7`, `1e1f442`, `4178db2`).
+
+### Left out, and why
+
+- frvnzz `fix/svs-restore`: the original has since rewritten that code and covers both cases.
+- frvnzz `fix/dsp-stuck-same-session`: the original has its own fix; the case it missed is fixed above.
+- Smart-Zeppelin `advanced_localization`: the original has its own translation of the same pages.
+- klappstuhlpy `cpl/phone-state-export`: nothing here uses it, and it changes what the car declares to the iPhone at every connection.
+- zedspeirs-main: the rest is not for CarPlay, coordinates it with another plugin, or is a different version of things the original has since fixed (calling paired phones in turn, display requests). Its stricter Wi-Fi and USB checks are not included, because they could refuse working iPhones or dongles and have not been tried here. Its Hungarian texts may follow later.

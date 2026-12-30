@@ -1,7 +1,7 @@
 # cpl: CarPlay for the BMW CIC
 
 CPPlugin and libcicplay: wired and wireless Apple CarPlay on the CIC HIGH head unit (QNX 6.3.2, SH4), with its
-installer and the stick's settings. It is installed by its own USB stick and leaves Android Auto (`../aa/`) alone.
+installer and the stick's settings. It is installed by its own USB stick.
 
 ## Getting the sources
 
@@ -16,7 +16,7 @@ submodules), the c64avc decoder from `com/c64avc/` and the RTL8821CU firmware fr
 
 - **QNX Momentics 6.3.0 SP3**, its SH4 GNU tools (`ntosh-gcc-3.3.5` ...): `QNX_HOST` / `QNX_TARGET` point at it.
 - **TI C6000 code generation tools 7.4.24** (the last release for the plain C64x): `TI_CGT` points at it.
-- Python 3.9+, and Pillow for `cpl/tools/make_oem_icon.py`.
+- Python 3.10+, and Pillow for `cpl/tools/make_oem_icon.py`.
 - An **MFi identity** (`certificate.p7b`, `identity.pk8`) in a directory of your own, outside the repo: `MFI_DIR`.
   Without it the stick is built without `MFI/`.
 
@@ -34,6 +34,28 @@ MFI_DIR=/path/to/mfi ICONS_DIR=/path/to/icons \
 The stick is `out/usb/` (copy its contents to the root of a FAT32 stick); `out/cic_cpl-<version>.zip` is the same
 without the MFi identity, and `out/cic_cpl-recovery.zip` is a stick that uninstalls CarPlay. `--no-blob` builds
 without the DSP decoder blobs (the TI tools are then not needed).
+
+### Building on Windows
+
+Besides the tools above you need [Git for Windows](https://git-scm.com/download/win): the DSP decoder is built by a bash
+script. Use short paths, as below: the old linker command gets long. In PowerShell, from the repository's root:
+
+```powershell
+$env:QNX_HOST   = "C:/QNX630/host/win32/x86"
+$env:QNX_TARGET = "C:/QNX630/target/qnx6"
+$env:TI_CGT     = "C:/c6000_7.4.24"
+$env:DSP_BUILD  = "C:/cic/dsp"
+$env:ICONS_DIR  = "C:/cic/icons"
+$env:MFI_DIR    = "C:/cic/mfi"        # certificate.p7b and identity.pk8
+$env:PYTHONUTF8 = "1"
+
+py -3 -m pip install pillow
+py -3 cpl/tools/make_oem_icon.py --out C:/cic/icons
+py -3 cpl/tools/build.py --out C:/cic/out
+```
+
+The build looks for bash where Git for Windows installs it; `$env:BASH_EXE` names another one. It does not use a bare
+`bash`, which on Windows can be WSL's.
 
 ## Supported HmiMain builds
 
@@ -229,39 +251,6 @@ records both language numbers and every request, answer and page update.
 ## Phones
 
 **Apple CarPlay > Phones** lists the phones paired for wireless CarPlay, in the order they are called: the main phone (if one is chosen), then the one used last, then the rest. Press a phone to connect it now, make it the main phone or remove it; "Add a phone" calls nobody until a new one has paired. A phone that is removed must also forget the car before it can pair again. The list is `/mnt/hbdebug/cpl/state/bt_bonds.txt`. By cable the phone that is plugged in is used.
-
-## Android Auto on the same CIC
-
-CarPlay and Android Auto (`../aa/`, installed by its own stick) can be used one after the other without a CIC reboot.
-Only CarPlay does anything for this; Android Auto is used as it is. Each plugin links its own patched DSP image over
-the car's `dvd_dm642.bin` (a link in RAM, `dspload on`), and both hook the same steering-wheel keys.
-
-- **DSP image.** CarPlay's `dspload on` removes Android Auto's link before it links its own image (the DSP is then
-  rebooted, as in the first session of a boot). When Android Auto is installed (`/mnt/hbdebug/aap/dvd_dm642_aa.bin`
-  exists), every CarPlay session removes its own link when it ends (`dspload release`, no DSP reboot), because
-  Android Auto's `dspload on` links only over the stock image. So with both installed, each CarPlay session starts
-  with a DSP reboot; with CarPlay alone the link stays for the whole boot, as before.
-- **Steering-wheel keys.** CarPlay hooks its keys when a session starts and gives them back when it ends; Android
-  Auto hooks the skip keys and the voice key at its first Connect of a boot and keeps them. A CarPlay session that
-  finds Android Auto's hook goes in front of it: what CarPlay does not take goes on to Android Auto's hook (which
-  gives it to the CIC), and at the end of the session the key goes back to Android Auto's hook. For the voice key
-  CarPlay needs the CIC's own handler, which it remembers in `/mnt/hbdebug/cpl/ptt_stock.bin`: CPPlugin.so reads it
-  when it is loaded at boot (before Android Auto's autoconnect can hook the key) and any session that finds it free
-  writes it too.
-- **Video and the stop file.** CarPlay has its own ring `/cpl_live` and stop file `/dev/shmem/cpl.live.stop`; Android
-  Auto's `/cicaa_live` is only looked at. CarPlay does not start its `cicaalive` or relink the DSP while Android Auto's
-  `cicaalive` reads `/cicaa_live`.
-
-Known limitations (Android Auto itself does not check for CarPlay):
-
-- Do not start Android Auto while a CarPlay session runs (e.g. wireless CarPlay and an Android phone plugged in):
-  Android Auto would find CarPlay's DSP link and the video route in use. End the CarPlay session first (Disconnect, or
-  the phone gone).
-- If Android Auto's first Connect of a boot falls inside a CarPlay session, Android Auto has no steering-wheel keys
-  until the next CIC reboot (it tries to hook them only once).
-- The voice key goes to Siri while Android Auto's hook is in the entry only if the CIC's handler is remembered
-  (normally from the boot itself, see above; `plugin.log`: `voice key: HmiMain's handler remembered`). If it is not,
-  the voice key starts BMW voice control during CarPlay in that boot. The skip keys do not need this.
 
 ## Troubleshooting
 

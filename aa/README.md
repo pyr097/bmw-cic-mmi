@@ -4,8 +4,6 @@ Native HMI plugin that runs **wired Android Auto** on the screen of a BMW with a
 **CIC HIGH** head unit (SuperH SH4, QNX 6.3.2). No extra hardware: it uses the CIC's
 own video DSP (TI DM642) for decoding, the car's audio path and the iDrive controller.
 
-> [Versión en español](README.es.md)
-
 ## Status
 
 | Feature | Status |

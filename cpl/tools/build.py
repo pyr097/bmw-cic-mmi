@@ -166,6 +166,20 @@ def blob_inputs(image):
     return hashlib.sha256('\n'.join(lines).encode()).hexdigest()
 
 
+def bash():
+    """The bash for dsp_build.sh. On Windows a bare 'bash' can be WSL's (System32), which cannot use these paths: Git for
+    Windows' is taken; BASH_EXE names another."""
+    if os.environ.get('BASH_EXE'):
+        return os.environ['BASH_EXE']
+    if os.name == 'nt':
+        for v in ('ProgramFiles', 'ProgramW6432', 'LOCALAPPDATA'):
+            for sub in ('Git/bin/bash.exe', 'Programs/Git/bin/bash.exe'):
+                if os.environ.get(v) and (Path(os.environ[v]) / sub).is_file():
+                    return str(Path(os.environ[v]) / sub)
+        raise SystemExit("dsp-c64avc needs Git for Windows' bash (or set BASH_EXE, or use --no-blob)")
+    return 'bash'
+
+
 def h264_blob(image='2356132'):
     """com/c64avc's blob for a DSP image in the file format dspload reads. Built again unless blob.sha256, written after
     the last build here, has the hash of today's inputs and of the blob and map that are there."""
@@ -178,8 +192,9 @@ def h264_blob(image='2356132'):
     else:
         print(f'== dsp-c64avc ({image}, scripts/dsp_build.sh)', flush=True)
         stamp.unlink(missing_ok=True)      # a build that fails leaves no stamp
-        env = dict(os.environ, BUILD=str(DSP_BUILD), IMAGE=image)
-        r = subprocess.run(['bash', str(DSP / 'scripts/dsp_build.sh')], cwd=DSP, env=env)
+        env = dict(os.environ, BUILD=DSP_BUILD.absolute().as_posix(), IMAGE=image, PYTHON=Path(sys.executable).as_posix(),
+                   TI_CGT=Path(os.environ['TI_CGT']).as_posix())
+        r = subprocess.run([bash(), (DSP / 'scripts/dsp_build.sh').as_posix()], cwd=DSP, env=env)
         if r.returncode != 0:
             raise SystemExit('dsp-c64avc build failed (or use --no-blob for a stick without the H.264 blob)')
         if not blob.exists() or not bmap.exists():
@@ -372,8 +387,8 @@ class Tool:
 def stub_lib(t, out, soname, names):
     """Link-only shared object exporting `names` (the real library is on the car)."""
     asm = out / (soname + '.s')
-    asm.write_text('.text\n.align 2\n' + ''.join(
-        f'.global {n}\n.type {n},@function\n{n}:\n .long 0\n' for n in sorted(names)))
+    asm.write_bytes(('.text\n.align 2\n' + ''.join(
+        f'.global {n}\n.type {n},@function\n{n}:\n .long 0\n' for n in sorted(names))).encode())
     t.run('ntosh-as', ['-little', '-o', out / (soname + '.o'), asm])
     t.run('ntosh-ld', ['-EL', '-shared', '-soname', soname, '-o', out / soname, out / (soname + '.o')])
     return out / soname
@@ -710,7 +725,7 @@ def main():
 
     shutil.copytree(ROOT / 'stick/CPLSET', usb / 'CPLSET')
 
-    (usb / 'VERSION').write_text(cp_ver + '\n')
+    (usb / 'VERSION').write_bytes(cp_ver.encode() + b'\n')   # no CR on Windows: the installer reads it
     cpl_inst = (ROOT / 'installer/cpl_install.sh').read_text()
     (pay / 'install.sh').write_bytes(cpl_inst.replace('\r\n', '\n').encode())
     script = (ROOT / 'installer/copie_scr.plain.sh').read_text().replace('\r\n', '\n')
