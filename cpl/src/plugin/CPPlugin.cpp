@@ -127,6 +127,9 @@ enum {
     PAGE_PAIR_YES = 74,
     MODEL_PAIR_TEXT = 653 /* an Info label */, MODEL_PAIR_CODE = 654, MODEL_PAIR_YES = 656, MODEL_PAIR_NO = 657,
     EVENT_PAIR = 658,
+    /* "Restart" page: Android Auto and CarPlay in one CIC start */
+    ACTION_RESTART_YES = 681, ACTION_RESTART_NO = 682, PAGE_RESTART = 90, PAGE_RESTART_FIRST = 91, PAGE_RESTART_YES = 92,
+    MODEL_RESTART_TEXT = 683, MODEL_RESTART_YES = 684, MODEL_RESTART_NO = 685, MODEL_RESTART_TITLE = 686, EVENT_RESTART = 687,
     /* "Dark mode" page (Settings' Dark mode row opens it): libcicplay fills it, saves the choice and opens it */
     ACTION_DARK_FIRST = 391,   /* 391..394: the radio buttons, the modes of dark_mode.h in order */
     PAGE_DARK = 30, PAGE_DARK_FIRST = 31,
@@ -993,7 +996,7 @@ static void key_handlers(bmw::PluginApp* app) {
         KeyHandler keys = {app, &onKeys}, focus = {app, &onFocus}, vis = {app, &onVisible}, page = {app, &onPageFocus}, dark = {app, &onDarkFocus};
         KeyHandler list = {app, &onPhonesFocus<CPL_PHONES_SHOW>}, one = {app, &onPhonesFocus<CPL_PHONE_SHOW>};
         KeyHandler del = {app, &onPhonesFocus<CPL_PHONE_DEL_SHOW>}, pair = {app, &onPhonesFocus<CPL_PAIR_SHOW>};
-        KeyHandler add = {app, &onPhonesFocus<CPL_ADD_SHOW>};
+        KeyHandler add = {app, &onPhonesFocus<CPL_ADD_SHOW>}, restart = {app, &onPhonesFocus<CPL_RESTART_SHOW>};
         add_map(app, CP_KEYS, keys);
         add_map_sub(app, CP_SCREEN, 1, focus);
         add_map_sub(app, CP_SCREEN, CP_EVENT_VISIBLE, vis);
@@ -1012,6 +1015,9 @@ static void key_handlers(bmw::PluginApp* app) {
         add_map_sub(app, PAGE_ADD, 1, add);
         add_map_sub(app, PAGE_ADD_FIRST, 1, add);
         add_map_sub(app, PAGE_ADD_NEXT, 1, add);   /* the cursor may skip the label and land on Next */
+        add_map_sub(app, PAGE_RESTART, 1, restart);
+        add_map_sub(app, PAGE_RESTART_FIRST, 1, restart);
+        add_map_sub(app, PAGE_RESTART_YES, 1, restart);
         add_map_sub(app, PAGE_DARK, 1, dark);
         add_map_sub(app, PAGE_DARK_FIRST, 1, dark);
         sh_clog("key handlers: addHandlerWithMap");
@@ -1029,6 +1035,8 @@ static void key_handlers(bmw::PluginApp* app) {
     app->addHandler(PAGE_PAIR_CODE, 1, h); app->addHandler(PAGE_PAIR_YES, 1, h);
     h.stub = &onPhonesParcel<CPL_ADD_SHOW>; app->addHandler(PAGE_ADD, 1, h); app->addHandler(PAGE_ADD_FIRST, 1, h);
     app->addHandler(PAGE_ADD_NEXT, 1, h);
+    h.stub = &onPhonesParcel<CPL_RESTART_SHOW>; app->addHandler(PAGE_RESTART, 1, h); app->addHandler(PAGE_RESTART_FIRST, 1, h);
+    app->addHandler(PAGE_RESTART_YES, 1, h);
     h.stub = &onDarkParcel; app->addHandler(PAGE_DARK, 1, h); app->addHandler(PAGE_DARK_FIRST, 1, h);
     sh_clog_val("key handlers: Parcel (no addHandlerWithMap), readers found", g_parcel_u8 && g_parcel_avail);
 }
@@ -1303,6 +1311,8 @@ extern "C" void* cpl_create(bmw::IDispatcher& dispatcher, const char* name,
     sh_add(app, ACTION_PAIR_YES, &onPhones<CPL_PAIR_YES>);
     sh_add(app, ACTION_PAIR_NO, &onPhones<CPL_PAIR_NO>);
     sh_add(app, ACTION_ADD_NEXT, &onPhones<CPL_ADD_NEXT>);
+    sh_add(app, ACTION_RESTART_YES, &onPhones<CPL_RESTART_YES>);
+    sh_add(app, ACTION_RESTART_NO, &onPhones<CPL_RESTART_NO>);
     key_handlers(app);
     ptt_stock_capture(dlopen(0, 2));
     location_init(app);

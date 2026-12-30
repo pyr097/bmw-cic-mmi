@@ -51,6 +51,12 @@ From [frvnzz](https://github.com/frvnzz/bmw-cic-mmi):
 - Clearer and corrected Russian texts (Max Val, [Smart-Zeppelin](https://github.com/Smart-Zeppelin/bmw-cic-mmi), `ad821f0`).
 - The build runs from Windows PowerShell: it finds Git for Windows' bash (or `BASH_EXE`), uses the Python it was started with, passes no quotes to the QNX compiler (its old cygwin misreads them) and writes no Windows line ends to the stick.
 - When the QNX compiler itself crashes on a file (seen with Monocypher on Windows 11), the build tries again and then builds that file with fewer optimisations.
+- CarPlay and an Android Auto plugin on the same CIC, with nothing changed in the plugin:
+  - Connect after Android Auto was used since the CIC started opens a page that offers a restart. After it CarPlay connects by itself once. Auto-open stays away and never restarts anything.
+  - Android Auto opened while CarPlay runs: CarPlay closes itself and offers the restart.
+  - When CarPlay ends, the AUX input it plays over is set back, so Android Auto finds it as it expects.
+  - Both can follow the ignition; before, the one loaded second could not.
+  - A wireless start says so when Android Auto's Wireless setting holds the dongle.
 - The on-screen install menu offers CarPlay only. It no longer installs, updates or uninstalls Android Auto, nor moves its logs, even when its files are on the stick.
 - The version is 2026.12.30, so logs show which build is installed.
 - READMEs: CarPlay only, in English only, with credits and what changes from the original.

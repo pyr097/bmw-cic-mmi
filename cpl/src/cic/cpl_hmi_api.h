@@ -36,7 +36,10 @@ enum {
     CPL_PAIR_NO,
     CPL_ADD_SHOW,         /* the "Add a phone" page (the steps before the code) is shown */
     CPL_ADD_NEXT,         /* its Next: Bluetooth on, the known phones kept out, waiting for the new one */
-    CPL_PHONE_ROW = 16    /* + the row of the list pressed */
+    CPL_PHONE_ROW = 16,   /* + the row of the list pressed (CPL_PHONE_ROWS of them) */
+    CPL_RESTART_SHOW = 40, /* the "Restart" page is shown (Android Auto and CarPlay in one CIC start) */
+    CPL_RESTART_YES,
+    CPL_RESTART_NO
 };
 #define CPL_PHONE_ROWS 16 /* every phone the Bluetooth stack keeps */
 

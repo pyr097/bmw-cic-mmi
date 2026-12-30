@@ -155,7 +155,9 @@ enum {
     MODEL_PAIR_TEXT = 653 /* an Info label: wraps */, MODEL_PAIR_CODE = 654, MODEL_PAIR_YES = 656, MODEL_PAIR_NO = 657,
     MODEL_ADD_TEXT = 661 /* an Info label: wraps */, MODEL_ADD_NEXT = 662,
     EVENT_OPEN_CP = 402, EVENT_MAIN = 406, EVENT_PHONES = 634, EVENT_PHONE = 635, EVENT_PHONE_DEL = 642,
-    EVENT_PAIR = 658, EVENT_ADD = 664
+    EVENT_PAIR = 658, EVENT_ADD = 664,
+    MODEL_RESTART_TEXT = 683 /* an Info label: wraps */, MODEL_RESTART_YES = 684, MODEL_RESTART_NO = 685, MODEL_RESTART_TITLE = 686,
+    EVENT_RESTART = 687
 };
 #else
 extern "C" void cicplay_night(int);   /* the test's, in place of libcicplay's */
@@ -1201,6 +1203,11 @@ static int foreign_live() {
     int pid = ring_reader(CPL_LIVE_RING);
     return pid ? pid : ring_reader(CPL_AA_LIVE_RING);
 }
+/* Android Auto ran since the CIC started (its library writes this file at every start of a session; RAM). Its button hooks
+ * stay in HmiMain until the CIC restarts, so CarPlay then asks for a restart (restart_open). */
+static int aa_used() { return file_exists(CPL_AA_USED); }
+/* Its wireless helper holds the Wi-Fi dongle from the CIC's start on while its Wireless setting is on. */
+static int aa_owns_dongle() { return file_exists(CPL_AA_WIFI_ON) && file_exists(CPL_AA_WIFI) && file_exists(CPL_AA_LOADED); }
 /* cicaalive feeds the DM642 from its own process (never decoded in HmiMain). */
 static int live_spawn() {
     int other = foreign_live();
@@ -2083,7 +2090,9 @@ enum { JOB_CONNECT_AUTO = 1, JOB_VOICE = 2 /* only a tick: voice_tick() runs in 
        JOB_RUN = 64 /* one-shot callback from CPPlugin.so to run on the HMI thread (cicplay_hmi_run) */,
        JOB_PAIR = 128 /* a Bluetooth pairing code came, or went: the pairing page (pair_job) */,
        JOB_SVS = 256 /* only a tick, for the speech language (svs_tick()); nobody waits on it */,
-       JOB_PAGE_EMPTY = 512 /* page 410 shown without a session: the plugin's menu instead */ };
+       JOB_PAGE_EMPTY = 512 /* page 410 shown without a session: the plugin's menu instead */,
+       JOB_AA_OPENED = 1024 /* Android Auto was opened under our session: as our Disconnect button */,
+       JOB_AA_RESTART = 2048 /* that session is over: the "Restart" page */ };
 static void pair_job(void* app);
 static void pair_poll();
 static int g_hmi_jobs = 0;
@@ -2853,6 +2862,9 @@ static void display_begin(NativeBackend& b, long now) {
     g_iba.audio_later = 1; clog("display start while 0x31 is in use: picture first, audio 0x80 after it");
 }
 static int do_connect(void* app, int automatic);
+static void hmi_on_disconnect(void* app);
+static void restart_open(void* app, int kind);
+enum { RESTART_NONE = 0, RESTART_FOR_CPL, RESTART_FOR_AA };
 static void clamp_user();
 static void recall_send(int what, const char* why);
 static void close_shown(void* app);
@@ -2901,12 +2913,14 @@ static void auto_tick(void* app) {
     if (jobs & JOB_RUN) { run_fn = g_run_fn; run_arg = g_run_arg; g_run_fn = 0; g_run_arg = 0; }
     pthread_mutex_unlock(g_auto_mtx);
     if (run_fn) run_fn(run_arg);
+    if (jobs & JOB_AA_OPENED) hmi_on_disconnect(app);
     if (jobs & JOB_CONNECT_AUTO) do_connect(app, 1);
     if ((jobs & JOB_CIC_HOME) && g_live_disp && !g_cam) tui_go_cic_home("mfl -> CIC Home");
     if (jobs & JOB_SRC_APP) src_app_job();
     if (jobs & JOB_SRC_BACK) src_back_job();
     int stop_leaves = command == 4 && hidden_page_open();   /* the stop below opens the menu itself */
     if ((jobs & JOB_PAGE_EMPTY) && g_page_shown && !g_live_disp && !g_cp_polling && !stop_leaves) { clog("page 410 without a session -> CarPlay's menu"); cam_event(app, EVENT_MAIN); }
+    if (jobs & JOB_AA_RESTART) restart_open(app, RESTART_FOR_AA);   /* after the menu above: this page is in front */
     if (jobs & JOB_PAIR) pair_job(app);
     pos_ask_tick();
     NativeBackend b(app); long now = mono_ms();
@@ -3663,6 +3677,21 @@ static int prep_take() {
     if (done && ok != (PREP_DSP | PREP_DRA)) clog_val("run ahead of Connect not complete (1 DSP link, 2 decoder 3), the rest is done now", ok);
     return ok;
 }
+/* The session's thread, at its end, with Android Auto installed: AuxIn's input back to AUX1. AAPlugin looks for AUX1 to
+ * switch it itself, and without it plays over the CIC's own player's path. The next CarPlay session switches it again. */
+static void aux_session_end() {
+    if (!file_exists(CPL_AA_DSP_IMG) || aa_used() || g_aux != 2) return;
+    for (int i = 0; close_left() && i < 50; ++i) { struct timespec t = {0, 100000000}; nanosleep(&t, 0); }
+    if (close_left()) { clog("AuxIn's input stays DEC2: the audio connection is not released yet"); return; }
+    dsp_lock();
+    int pid = g_aux_pid ? 0 : spawnl(P_NOWAIT, CPL_AUXSRC, CPL_AUXSRC, "aux1", (char*)0);
+    dsp_unlock();
+    if (pid <= 0) { clog("auxsrc aux1: not started"); return; }
+    int st = -1;
+    if (child_wait(pid, 5000, &st, "auxsrc aux1") != 1) stray_add(pid, "auxsrc aux1");
+    dsp_lock(); g_aux_done_pid = 0; dsp_unlock();       /* the next session runs dec2 again */
+    clog_status("Android Auto installed: AuxIn's input back to AUX1", st);
+}
 static void aux_ensure() {
     if (!g_dra_probed) dra_probe();
     aux_poll();
@@ -3718,6 +3747,7 @@ static void* cp_poll_thread(void*) {
     DspGate dg; dg.ok = 0; dg.why = DSP_WHY_NONE; dg.tried = 0; dg.table_tries = 0; dg.said_close = 0; dg.try_ms = 0;
     clog("=== CarPlay session ===");
     long gone_ms = 0;                            /* since when the phone and its picture have been gone, 0 not */
+    int aa_opened = 0;                           /* Android Auto was opened under this session */
     int app_now = -1;                            /* HmiMain's application now, compared with g_gone_app */
     g_gone_app = -1;
     g_live_again = 0;
@@ -3747,6 +3777,14 @@ static void* cp_poll_thread(void*) {
         }
         poll_wait(g_live_user && !live_req && !(g_cp_video() && g_aux));
         pair_poll();
+        /* No session starts once Android Auto was used, so it was opened now. It takes the DSP and the picture without
+           looking: CarPlay leaves at once. */
+        if (!aa_opened && aa_used()) {
+            aa_opened = 1; g_bye = 1;
+            clog("[cpl.aa.opened] Android Auto was opened while CarPlay runs: CarPlay closes");
+            if (g_cp_input) g_cp_input(CICPLAY_IN_BYEBYE, 0, 0);
+            hmi_post(JOB_AA_OPENED);
+        }
         aux_ensure();
         status_show(app, snap(g_cp_status(), st, sizeof st));
         unsigned left = g_ui_left;   /* before g_live_user, which the HMI thread clears first */
@@ -3834,6 +3872,7 @@ static void* cp_poll_thread(void*) {
     if (svs_needs_tick()) hmi_post(JOB_SVS);
     keys_restore();
     dsp_session_end();   /* after cicaalive has ended: a stuck DSP back to BMW's image, or the link given back to AA */
+    aux_session_end();
     ao_done(g_session_shown, g_bye);
     char rs[160]; snap(g_cp_result(), rs, sizeof rs);
     auto_wait_text_clear();
@@ -3860,7 +3899,7 @@ static void* cp_poll_thread(void*) {
         clog("[cpl.wl.again] wireless session failed: Auto-open connects once more after the cooldown");
     }
     g_cp_polling = 0;
-    hmi_post(JOB_PAGE_EMPTY);   /* page 410 opened after the close had left it, while the session still ran */
+    hmi_post(aa_opened ? JOB_AA_RESTART : JOB_PAGE_EMPTY);   /* page 410 opened after the close had left it, while the session still ran */
     return 0;
 }
 /* Connect, on the HMI thread: from the button, or from auto-open through the
@@ -3899,6 +3938,11 @@ static int do_connect(void* app, int automatic) {
     }
     if (close_retry(app)) {
         if (automatic) ao_cancel("auto-open: previous video still closing");
+        return 0;
+    }
+    if (aa_used()) {
+        if (automatic) ao_cancel("auto-open: Android Auto was used");
+        else restart_open(app, RESTART_FOR_CPL);
         return 0;
     }
     /* Connect pressed while the automatic one waits for this thread: it goes on with the session ao_trigger started, unless
@@ -3941,6 +3985,8 @@ static int do_connect(void* app, int automatic) {
     clog(automatic ? "auto-open: Connect" : "Connect pressed");
     return 1;
 }
+static volatile int g_ao_once = 0;         /* restarted from our "Restart" page for CarPlay: one automatic start, also with Auto-open off */
+static volatile int g_ao_skip = 0;         /* restarted from it for Android Auto: no automatic start in this CIC start */
 static volatile int g_ao_off = 0;          /* autostart.off exists (read at arm, kept by the settings page) */
 static volatile int g_ao_crash = 0;        /* autostart.run was found at arm */
 static volatile int g_ao_lib_failed = 0;   /* libcicplay or (io-usb up) its USB watch did not come up */
@@ -6541,7 +6587,15 @@ static void clamp_install(void* self) {
     unsigned long* vt = (unsigned long*)dlsym(self, kClampVtable);
     unsigned long* slot = vt ? vt + 8 : 0;           /* vtable symbol + 32 bytes */
     unsigned long h = slot ? *slot : 0;
-    if (!h || !tui_code_ptr(h)) {                    /* no such proxy, or not HmiMain's handler there */
+    /* Android Auto follows the ignition too, and only over HmiMain's own handler: it goes first, ours in front of it
+       (an aligned code address in a shared library) and calls it. */
+    static long since = 0; static int seen = 0;
+    if (!since) { since = mono_ms(); if (!since) since = 1; }
+    if (file_exists(CPL_AA_LIB) && (unsigned long)(mono_ms() - since) < 90000UL) {
+        if (!file_exists(CPL_AA_LOADED)) return;
+        if (!seen) { seen = 1; return; }             /* the file comes just before its hook */
+    }
+    if (!h || (h & 1UL) || (!tui_code_ptr(h) && h < 0x01000000UL)) {   /* no such proxy, or no handler there */
         g_clamp_said = 1;
         char t[128]; unsigned n = put_str(t, 0, "[cpl.clamp.no_hook] Clamp R not followed: vtable ");
         n = put_hex(t, n, (unsigned long)vt); n = put_str(t, n, " entry "); n = put_hex(t, n, h); t[n] = 0; clog(t);
@@ -6678,6 +6732,16 @@ static void ao_trigger() {
         return;
     }
     g_clamp_off_said = 0;
+    static int aa_said = 0;
+    if (aa_used()) {
+        if (aa_said != 1) { aa_said = 1; clog("[cpl.aa.used] Android Auto was used since the CIC started: no automatic start"); }
+        return;
+    }
+    if (aa_owns_dongle() && g_cp_present && g_cp_present() && g_cp_wired && !g_cp_wired()) {
+        if (aa_said != 2) { aa_said = 2; clog("[cpl.aa.dongle] the Wi-Fi dongle is Android Auto's (Wireless is on there): no automatic wireless start"); }
+        return;
+    }
+    aa_said = 0;
     int other = foreign_live();
     if (other) { clog_val("auto-open: a cicaalive that is not ours runs, not starting; pid", other); return; }
     if (!auto_mark_write()) { clog("auto-open: cannot write the marker, not starting"); return; }
@@ -6699,7 +6763,7 @@ static void ao_take(int* pending) {
 static int ao_eval() {
     if (!iba_profile_select() || !g_iba_marshal_ok) return AO_NOHMI;
     if (g_ao_crash) return AO_CRASH;
-    if (g_ao_off) return AO_OFF;
+    if (g_ao_skip || (g_ao_off && !g_ao_once)) return AO_OFF;
     if (g_ao_fails >= CPL_AUTO_MAX_FAILS) return AO_PAUSED;
     return AO_ON;
 }
@@ -6948,6 +7012,9 @@ static void ao_wait(int for_usb, int for_settle, long armed, long usb_ms) {
 static void hmi_ao_loop(volatile int* quit_flag) {
     if (!quit_flag || *quit_flag || !g_app) return;
     g_ao_off = file_exists(CPL_AUTO_OFF);
+    if (file_exists(CPL_START_ONCE)) { unlink(CPL_START_ONCE); g_ao_once = 1; clog("restarted for CarPlay: it connects by itself once"); }
+    if (file_exists(CPL_SKIP_ONCE)) { unlink(CPL_SKIP_ONCE); g_ao_skip = 1; clog("restarted for Android Auto: no Auto-open until the next restart"); }
+    const long once_ms = mono_ms();
     g_ao_crash = file_exists(CPL_AUTO_MARK);
     if (g_ao_crash) clog("auto-open: autostart.run is there (CPPlugin took it for a crash) -> off");
     /* early: the watch listed an iPhone when it armed, so it is looked at before the settle; io-usb's
@@ -6964,6 +7031,8 @@ static void hmi_ao_loop(volatile int* quit_flag) {
     if (!g_mme_mtx_ready) g_mme_mtx_ready = pthread_mutex_init(g_mme_mtx, 0) == 0;
     g_mme_t0 = mono_ms();
     while (!(*quit_flag) && g_app) {
+        /* over with the session it was for, or 10 minutes without a phone */
+        if (g_ao_once && (g_cp_polling || (unsigned long)(mono_ms() - once_ms) > 600000UL)) g_ao_once = 0;
         int st = ao_eval();
         int on = st == AO_ON;
         int usb = file_exists(CPL_IO_USB);
@@ -7125,7 +7194,7 @@ static int ao_set(int on) {
         if (!g_ao_running) unlink(CPL_AUTO_MARK);
         unlink(CPL_AUTO_RETRY); unlink(CPL_AUTO_OFF);
         if (file_exists(CPL_AUTO_OFF) || (!g_ao_running && file_exists(CPL_AUTO_MARK))) return 0;
-        g_ao_off = 0; g_ao_crash = 0; g_ao_fails = 0; g_ao_usb_tries = 0; g_ao_lib_failed = 0;
+        g_ao_skip = 0; g_ao_off = 0; g_ao_crash = 0; g_ao_fails = 0; g_ao_usb_tries = 0; g_ao_lib_failed = 0;
         g_ao_state = AO_WAIT;   /* the auto-open thread tells within a second how it is */
         clog("Auto-open on");
         return 1;
@@ -7446,8 +7515,51 @@ static void pair_answer(void* app, int yes) {
     if (ok && yes) host_trigger(app, EVENT_MAIN);
     else add_open(app, ADD_AGAIN);
 }
+/* ---- "Restart" page: Android Auto and CarPlay in one CIC start ----
+ * RESTART_FOR_CPL: Connect after Android Auto was used. RESTART_FOR_AA: Android Auto was opened under CarPlay, which has
+ * closed. Nothing restarts without the button. */
+static int g_restart = RESTART_NONE;
+static long g_restart_ms = 0;                /* the restart was started at, 0 not */
+static void restart_show(void* app) {
+    if (g_restart == RESTART_NONE) return;
+    ui_tr(app, MODEL_RESTART_TITLE, CPL_MSG_RESTART_TITLE);
+    ui_tr(app, MODEL_RESTART_TEXT, g_restart_ms ? CPL_MSG_RESTART_GOING
+                                   : g_restart == RESTART_FOR_CPL ? CPL_MSG_RESTART_FOR_CPL : CPL_MSG_RESTART_FOR_AA);
+    ui_tr(app, MODEL_RESTART_YES, CPL_MSG_RESTART_YES);
+    ui_tr(app, MODEL_RESTART_NO, CPL_MSG_PHONE_KEEP);
+}
+static void restart_open(void* app, int kind) {
+    g_restart = kind;
+    if (g_restart_ms && (unsigned long)(mono_ms() - g_restart_ms) > 30000UL) g_restart_ms = 0;   /* it did not come */
+    clog(kind == RESTART_FOR_CPL ? "[cpl.aa.restart_ask] Connect: Android Auto was used since the CIC started, restart page"
+                                 : "[cpl.aa.restart_ask] CarPlay closed for Android Auto, restart page");
+    restart_show(app);
+    host_trigger(app, EVENT_RESTART);
+}
+static void restart_answer(void* app, int yes) {
+    if (g_restart_ms && (unsigned long)(mono_ms() - g_restart_ms) <= 30000UL) return;            /* pressed twice */
+    if (!yes) { g_restart = RESTART_NONE; g_restart_ms = 0; host_trigger(app, EVENT_MAIN); return; }
+    if (g_restart == RESTART_NONE) return;
+    const char* mark = g_restart == RESTART_FOR_CPL ? CPL_START_ONCE : CPL_SKIP_ONCE;
+    unlink(CPL_START_ONCE); unlink(CPL_SKIP_ONCE);
+    touch(mark, 1);
+    if (!g_ao_running) unlink(CPL_AUTO_MARK);           /* this restart is no crash */
+    int pid = spawnl(P_NOWAIT, CPL_DSPLOAD, CPL_DSPLOAD, "sysreboot", (char*)0);
+    if (pid <= 0) {
+        unlink(mark);
+        clog("[cpl.aa.restart_failed] restart: dspload not started");
+        ui_tr(app, MODEL_RESTART_TEXT, CPL_MSG_RESTART_FAILED);
+        return;
+    }
+    stray_add(pid, "dspload sysreboot");
+    g_restart_ms = mono_ms(); if (!g_restart_ms) g_restart_ms = 1;
+    clog("Restart pressed: the CIC restarts in 3 s");
+    restart_show(app);
+}
 static void hmi_on_phones(void* app, int what) {
     if (!app) return;
+    if (what == CPL_RESTART_SHOW) { restart_show(app); return; }
+    if (what == CPL_RESTART_YES || what == CPL_RESTART_NO) { restart_answer(app, what == CPL_RESTART_YES); return; }
     if (what == CPL_PAIR_SHOW) { pair_show(app, 0); return; }
     if (what == CPL_PAIR_YES || what == CPL_PAIR_NO) { pair_answer(app, what == CPL_PAIR_YES); return; }
     if (what == CPL_ADD_SHOW) { add_show(app); return; }
@@ -7482,7 +7594,7 @@ static void hmi_on_phones(void* app, int what) {
         if (bt_phones_ask(g_ph_mac) != 0) { phone_show(app, PHONE_CONNECT_BUSY); return; }
         clog("phones: connect now");
         do_connect(app, 0);
-        host_trigger(app, EVENT_MAIN);
+        if (!aa_used()) host_trigger(app, EVENT_MAIN);   /* else the "Restart" page is open */
     } else if (what == CPL_PHONE_REMOVE) {
         if (p->here) { phone_show(app, PHONE_REMOVE_BUSY); return; }
         phone_del_show(app);

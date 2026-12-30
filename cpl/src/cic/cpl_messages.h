@@ -30,6 +30,14 @@
 #define CPL_MSG_CLOSING_LIVE "Closing..."
 #define CPL_MSG_CLOSING_AUDIO "Closing..."
 #define CPL_MSG_CLOSING "Closing..."
+
+/* ---- "Restart" page: Android Auto and CarPlay in one CIC start (Cancel is CPL_MSG_PHONE_KEEP) ---- */
+#define CPL_MSG_RESTART_TITLE "Restart"
+#define CPL_MSG_RESTART_FOR_CPL "Android Auto was used. The CIC must restart to open CarPlay."
+#define CPL_MSG_RESTART_FOR_AA "CarPlay was used. Restart the CIC to use Android Auto."
+#define CPL_MSG_RESTART_YES "Restart now"
+#define CPL_MSG_RESTART_GOING "Restarting..."
+#define CPL_MSG_RESTART_FAILED "Restart failed"
 #define CPL_MSG_LIB_MISSING "Corrupt Install"
 #define CPL_MSG_LIB_LOAD_FAILED "Corrupt Install"
 #define CPL_MSG_LIB_INCOMPATIBLE "Unsupported Install"
@@ -199,6 +207,7 @@
 #define CPL_MSG_RESULT_NO_DSP_ROUTE "No DSP route"
 #define CPL_MSG_RESULT_AIRPLAY "CarPlay failed to start"
 #define CPL_MSG_RESULT_WL_DONGLE "Wi-Fi dongle failed"
+#define CPL_MSG_RESULT_WL_AA "Turn off Wireless in Android Auto" /* it holds the dongle */
 #define CPL_MSG_RESULT_WL_UNPLUGGED "Wi-Fi dongle unplugged"
 #define CPL_MSG_RESULT_WL_BT "Bluetooth USB failed"
 #define CPL_MSG_RESULT_WL_FAILED "Wireless failed: %s" /* the step */

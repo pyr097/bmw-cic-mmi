@@ -266,6 +266,15 @@
 #define CPL_AA_LIVE_RING "/cicaa_live"
 #define CPL_LIVE_MAGIC                                                         \
   0x4c495631u /* ring_hdr.magic, 'LIV1' (both rings) */
+/* Android Auto's own files, only looked at. */
+#define CPL_AA_USED "/dev/shmem/aap.runtime" /* RAM: it ran since the CIC started */
+#define CPL_AA_LOADED "/dev/shmem/aap.loaded" /* RAM: its plugin was loaded */
+#define CPL_AA_LIB "/mnt/hbdebug/aap/libaahmi.so"
+#define CPL_AA_WIFI "/mnt/hbdebug/aap/aawifi" /* wireless helper: has the Wi-Fi dongle while the next one exists */
+#define CPL_AA_WIFI_ON "/mnt/hbdebug/aap/aawifi.on"
+/* Written by our "Restart" page, taken at the next start: connect once by itself / no Auto-open. */
+#define CPL_START_ONCE CPL_DIR "/start.once"
+#define CPL_SKIP_ONCE CPL_DIR "/skip.once"
 /* Android Auto's patched DSP image (only looked at, never opened or written): when it is there, AAPlugin is
  * installed, and a CarPlay session gives the DSP link back when it ends (dspload release), since AAPlugin's dspload
  * links only over the stock image. */

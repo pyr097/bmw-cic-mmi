@@ -2354,6 +2354,14 @@ static void *worker(void *arg)
     if (wireless) {
         struct rtl_usb *wlan_usb = NULL;
         struct bt_hci_usb *bt_usb = NULL;
+        /* Android Auto's aawifi has the dongle from the CIC's start on while Wireless is on there: both on it would wedge it. */
+        if (access(CPL_AA_WIFI_ON, F_OK) == 0 && access(CPL_AA_WIFI, F_OK) == 0 && access(CPL_AA_LOADED, F_OK) == 0) {
+            LOGW(TAG, "[cpl.aa.dongle] the Wi-Fi dongle is Android Auto's: Wireless is on there");
+            snprintf(g_result, sizeof(g_result), "%s", CPL_MSG_RESULT_WL_AA);
+            status(CPL_MSG_RESULT_WL_AA);
+            end = CICPLAY_END_OPEN_FAILED;
+            goto stop;
+        }
         status(CPL_MSG_WL_STARTING);
         rtl_qnx = cp_rtl_qnx_open(mono_ms() + 15000, cicplay_stopping, &wlan_usb, &bt_usb);
         if (!rtl_qnx || !wlan_usb) {

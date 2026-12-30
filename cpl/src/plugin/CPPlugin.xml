@@ -22,6 +22,9 @@
       <hmiAction id="652" target="70" />
       <raAction id="660" />
       <hmiAction id="663" target="80" />
+      <hmiAction id="680" target="90" />
+      <raAction id="681" />
+      <raAction id="682" />
       <raAction id="391" />
       <raAction id="392" />
       <raAction id="393" />
@@ -82,6 +85,10 @@
       <raDataModel id="670" />
       <raDataModel id="671" />
       <raDataModel id="672" />
+      <raDataModel id="683" modelType="Info" />
+      <raDataModel id="684" />
+      <raDataModel id="685" />
+      <raDataModel id="686" />
       <raDataRequestModel id="430" modelType="vehicle.location" />
       <raDataRequestModel id="431" modelType="mmi.language" />
     </models>
@@ -144,6 +151,13 @@
           <button id="82" action="660" text="Next" model="662" />
         </components>
       </hmiState>
+      <hmiState id="90" text="Restart" textModel="686">
+        <components>
+          <label id="91" text="" model="683" />
+          <button id="92" action="681" text="Restart now" model="684" />
+          <button id="93" action="682" text="Cancel" model="685" />
+        </components>
+      </hmiState>
       <hmiState id="30" text="Dark mode" textModel="672">
         <components>
           <radiobutton id="31" action="391" model="562" textModel="395" />
@@ -167,6 +181,7 @@
       <actionEvent id="642" action="643" />
       <actionEvent id="658" action="652" />
       <actionEvent id="664" action="663" />
+      <actionEvent id="687" action="680" />
       <actionEvent id="407" action="404" />
       <actionEvent id="524" action="523" />
     </events>
