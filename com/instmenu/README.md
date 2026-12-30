@@ -58,7 +58,7 @@ the CIC; the other plugin stays. Logs not yet on the stick are saved to `UNINSTA
 - **Clear paired phones** (shown when CarPlay is installed) — asks once more (**Back** / **Clear**), then removes
   every phone's CarPlay pairing from `/mnt/hbdebug/cpl/state` and restarts the CIC at once: the Bluetooth link keys
   (the Phones list), the wired pair records (`lockdown/`, with their RSA keys), the phones' AirPlay keys, the CIC's
-  own AirPlay and screen mirroring identities, and the Wi-Fi password. The MFi identity and the settings stay. Each
+  own AirPlay and screen mirroring identities, and the Wi-Fi password. The settings stay. Each
   iPhone then pairs again as with a new car: forget the car on it first (Bluetooth, and CarPlay's list of cars).
 - **Extract FS0** — raw copy of `/dev/fs0` to `CICVER/` on the stick (no restart).
 

@@ -10,7 +10,6 @@
   - [Why does the stick do nothing?](#why-does-the-stick-do-nothing)
   - [How do I update to a new release?](#how-do-i-update-to-a-new-release)
 - [CarPlay](#carplay)
-  - [Where do I get the CarPlay MFi files?](#where-do-i-get-the-carplay-mfi-files)
   - [Which Wi-Fi adapter do I need for wireless?](#which-wi-fi-adapter-do-i-need-for-wireless)
   - [Why does wireless stay at "Connecting" after pairing?](#why-does-wireless-stay-at-connecting-after-pairing)
   - [Why does the phone charge but wired CarPlay never start?](#why-does-the-phone-charge-but-wired-carplay-never-start)
@@ -82,19 +81,9 @@ once the CIC has fully started.
 
 ### How do I update to a new release?
 
-Put the new release on the stick the same way and plug it in again. The CarPlay installer replaces only what changed,
-and you can leave `MFI/` out: the identity installed the first time is kept.
+Put the new release on the stick the same way and plug it in again. The CarPlay installer replaces only what changed.
 
 ## CarPlay
-
-### Where do I get the CarPlay MFi files?
-
-`certificate.p7b` and `identity.pk8` are not in the release, and the maintainers do not hand them out, so please do
-not open an issue asking for them. Please see the
-[Spoolstreet thread](https://spoolstreet.com/threads/apple-carplay-running-on-cic-native.11739/) for more information
-on obtaining them.
-
-Connect shows "Invalid Certificate" when they are missing or do not belong together. They go in `MFI/` on the stick.
 
 ### Which Wi-Fi adapter do I need for wireless?
 

@@ -120,4 +120,4 @@ Licences are per directory: `cpl/LICENSE` (GPL-3.0), `com/c64avc/LICENSE` (GPL-3
 The PolyForm parts are for noncommercial use only: selling them, or devices or installation services that include them,
 needs written permission from josemalm32.
 
-This project is not affiliated with BMW or Apple. It contains no BMW firmware and no Apple MFi certificate or key.
+This project is not affiliated with BMW or Apple. It contains no BMW firmware.

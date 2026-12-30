@@ -17,8 +17,6 @@ submodules), the c64avc decoder from `com/c64avc/` and the RTL8821CU firmware fr
 - **QNX Momentics 6.3.0 SP3**, its SH4 GNU tools (`ntosh-gcc-3.3.5` ...): `QNX_HOST` / `QNX_TARGET` point at it.
 - **TI C6000 code generation tools 7.4.24** (the last release for the plain C64x): `TI_CGT` points at it.
 - Python 3.10+, and Pillow for `cpl/tools/make_oem_icon.py`.
-- An **MFi identity** (`certificate.p7b`, `identity.pk8`) in a directory of your own, outside the repo: `MFI_DIR`.
-  Without it the stick is built without `MFI/`.
 
 ## Building the stick
 
@@ -27,12 +25,12 @@ From the repository's root:
 ```bash
 python3 cpl/tools/make_oem_icon.py --out /path/to/icons      # once: the CarPlay OEM exit icons
 QNX_HOST=... QNX_TARGET=... TI_CGT=... DSP_BUILD=/path/to/dsp-build \
-MFI_DIR=/path/to/mfi ICONS_DIR=/path/to/icons \
+ICONS_DIR=/path/to/icons \
     python3 cpl/tools/build.py --out /path/to/out
 ```
 
-The stick is `out/usb/` (copy its contents to the root of a FAT32 stick); `out/cic_cpl-<version>.zip` is the same
-without the MFi identity, and `out/cic_cpl-recovery.zip` is a stick that uninstalls CarPlay. `--no-blob` builds
+The stick is `out/usb/` (copy its contents to the root of a FAT32 stick); `out/cic_cpl-<version>.zip` is the release
+zip, and `out/cic_cpl-recovery.zip` is a stick that uninstalls CarPlay. `--no-blob` builds
 without the DSP decoder blobs (the TI tools are then not needed).
 
 ### Building on Windows
@@ -46,7 +44,6 @@ $env:QNX_TARGET = "C:/QNX630/target/qnx6"
 $env:TI_CGT     = "C:/c6000_7.4.24"
 $env:DSP_BUILD  = "C:/cic/dsp"
 $env:ICONS_DIR  = "C:/cic/icons"
-$env:MFI_DIR    = "C:/cic/mfi"        # certificate.p7b and identity.pk8
 $env:PYTHONUTF8 = "1"
 
 py -3 -m pip install pillow
