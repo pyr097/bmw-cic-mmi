@@ -3,6 +3,12 @@
 Changes in this fork, compared with [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi). The commit in
 brackets is the original one; its author is kept in the git history.
 
+## 2026.12.30.2
+
+### Added
+
+- The uninstaller (`cic_cpl-recovery.zip`) shows the same progress screen as the installer.
+
 ## 2026.12.30.1
 
 ### Fixed

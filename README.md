@@ -75,8 +75,8 @@ You need a **CIC HIGH** with the [coding below](#required-cic-coding). NBT, NBT 
 
 The report is in `CPLINSTALL.TXT` on the stick. To update, install the new zip the same way.
 
-**Remove it** with `cic_cpl-recovery.zip` on an empty FAT32 stick, plugged in the same way. It copies the logs to the stick
-first.
+**Remove it** with `cic_cpl-recovery.zip` on an empty FAT32 stick, plugged in the same way. It shows its progress too,
+and copies the logs to the stick first.
 
 ## Android Auto and CarPlay together
 

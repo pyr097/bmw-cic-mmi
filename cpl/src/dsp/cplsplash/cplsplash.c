@@ -13,7 +13,7 @@
  * Client calls from the disassembly of the car library: 0 = OK; GetVfb fills
  * {uid, sid, alpha sid}; cids 0x200/0x201/0x210/0x211 are reserved.
  *
- * Usage: cplsplash <cid> <stick> <progress file>   (copie_scr.sh)
+ * Usage: cplsplash <cid> <stick> <progress file> [remove]   (copie_scr.sh; "remove": the uninstaller's texts)
  * The progress file has one line: "<pct> <text>"
  *   pct 0..100 -> bar; "ERR <text>" -> red error; "EXIT" -> quit now.
  * After 100 or ERR it stays HOLD_S seconds, then quits; hard limit MAX_S.
@@ -68,6 +68,7 @@ extern int lmgrUpdateVfb(int cid);
 extern int lmgrShowDisplayables(int *cids, int n, int display);
 
 static const char *g_progress;
+static int g_remove;
 #define HOLD_S 8
 #define MAX_S 420
 #define PERIOD_US 200000
@@ -152,7 +153,8 @@ static void paint(int w, int h, int pct, int err, const char *msg) {
     rect(0, 0, w, h, C_BG);
     const char *t1 = "APPLE CARPLAY";
     text((w - text_w(t1, 6)) / 2, h / 5, t1, 6, C_FG);
-    const char *t2 = err ? "INSTALL FAILED" : pct >= 100 ? "INSTALLED" : "INSTALLING...";
+    const char *t2 = g_remove ? (err ? "REMOVE FAILED" : pct >= 100 ? "REMOVED" : "REMOVING...")
+                              : (err ? "INSTALL FAILED" : pct >= 100 ? "INSTALLED" : "INSTALLING...");
     text((w - text_w(t2, 3)) / 2, h / 5 + 62, t2, 3, err ? C_ERR : C_DIM);
     int bx = w / 8, bw = w - 2 * bx, by = h / 2 + 20, bh = 28;
     rect(bx, by, bw, bh, C_BARBG);
@@ -207,6 +209,7 @@ int main(int argc, char **argv) {
     if (argc < 4) return 2;
     const char *usb = argv[2];
     g_progress = argv[3];
+    g_remove = argc > 4 && !strcmp(argv[4], "remove");
     char logf[256], paydir[256];
     snprintf(logf, sizeof logf, "%s/CPLSPLASH.TXT", usb);
     snprintf(paydir, sizeof paydir, "%s/CPL", usb);

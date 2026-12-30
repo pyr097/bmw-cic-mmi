@@ -825,7 +825,7 @@ def main():
             print(f'  {f.relative_to(usb).as_posix():28s} {f.stat().st_size:9d}')
     print(f'zip (no MFI/: copy the MFi identity to the stick yourself): {rel}')
 
-    # Standalone CarPlay recovery / uninstall zip (copie_scr.sh + LICENSE).
+    # Standalone CarPlay recovery / uninstall zip (copie_scr.sh, its progress screen, licences).
     rec_plain = (ROOT / 'installer/recovery_copie_scr.plain.sh').read_text().replace('\r\n', '\n').encode()
     rec_dir = out / 'recovery'
     rec_dir.mkdir(parents=True, exist_ok=True)
@@ -833,11 +833,16 @@ def main():
     rec_enc = transform(rec_plain)
     assert transform(rec_enc) == rec_plain
     (rec_dir / 'copie_scr.sh').write_bytes(rec_enc)
+    (rec_dir / 'CPL').mkdir(exist_ok=True)
+    shutil.copyfile(files['cplsplash'], rec_dir / 'CPL/cplsplash')
     check_no_host_paths(rec_dir, out)
     rec_zip = out / 'cic_cpl-recovery.zip'
     with zipfile.ZipFile(rec_zip, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(rec_dir / 'copie_scr.sh', 'copie_scr.sh')
+        z.write(rec_dir / 'CPL/cplsplash', 'CPL/cplsplash')
         z.write(ROOT / 'LICENSE', 'LICENSE')
+        z.write(SRC / 'dsp/LICENSE.md', 'AAPLUGIN-LICENSE.md')     # cplsplash is AAPlugin's code
+        z.write(SRC / 'dsp/NOTICE.md', 'AAPLUGIN-NOTICE.md')
     print(f'recovery zip: {rec_zip}')
 
 

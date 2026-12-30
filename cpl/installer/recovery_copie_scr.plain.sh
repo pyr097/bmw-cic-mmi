@@ -36,6 +36,23 @@ flush() {
     sync 2>/dev/null
 }
 
+# The progress screen, as the installer's (CPL/cplsplash on this stick too). Without it, or when it cannot draw, the
+# uninstall goes on as before.
+PROGRESS=
+FAILED=0
+prog() {
+    [ -n "$PROGRESS" ] && echo "$*" >"$PROGRESS"
+    return 0
+}
+if [ -f "$USB/CPL/cplsplash" ]; then
+    PROGRESS=/tmp/cpl_progress
+    prog "2 STARTING"
+    if cp "$USB/CPL/cplsplash" /tmp/cplsplash && chmod 755 /tmp/cplsplash; then
+        LD_LIBRARY_PATH=/usr/lib:/lib:/lib/dll:/proc/boot:$LD_LIBRARY_PATH /tmp/cplsplash 300 "$USB" "$PROGRESS" remove </dev/null >/dev/null 2>&1 &
+        echo "SPLASH_STARTED"
+    fi
+fi
+
 # Check whether any CarPlay directories exist before modifying anything or writing log backups.
 ANY=0
 [ -d "$CTARGET" ] && ANY=1
@@ -46,6 +63,7 @@ done
 if [ "$ANY" = 0 ]; then
     echo "NOTHING_TO_REMOVE"
     echo "ALREADY_CLEAN_NO_REBOOT"
+    prog "100 CARPLAY IS NOT INSTALLED"
     flush
     exit 0
 fi
@@ -89,10 +107,12 @@ save_logs() {
     flush
 }
 
+prog "10 SAVING LOGS"
 save_logs
 
 CHANGED=0
 FLASH_OK=1
+prog "40 REMOVING PLUGIN"
 
 # ---- 1. Plugin on flash (/mnt/EFS_RO/Hmi/data/ro/Plugins/CPL) ----
 FCHG=0
@@ -155,6 +175,7 @@ for ALT in /mnt/hbuser/*/ro/Plugins; do
         } || {
             echo "REMOVE_FAILED $F"
             AOK=0
+            FAILED=1
         }
     done
     [ "$AOK" = 1 ] || continue
@@ -167,6 +188,7 @@ for ALT in /mnt/hbuser/*/ro/Plugins; do
 done
 
 # ---- 3. HDD files (/mnt/hbdebug/cpl) ----
+prog "70 REMOVING FILES"
 if [ "$FLASH_OK" = 1 ] && [ -d "$CDIR" ]; then
     # A running CarPlay is told to stop feeding the DSP, and the DSP link (in RAM, to the patched image in $CDIR) is
     # removed before $CDIR goes: left behind, it would point at nothing, and the DSP's next reboot (a disc, Android
@@ -190,6 +212,7 @@ if [ "$FLASH_OK" = 1 ] && [ -d "$CDIR" ]; then
     if [ -d "$CDIR" ]; then
         if [ "$HCHG" = 1 ]; then
             echo "HDD_DIR_REMOVE_FAILED $CDIR"
+            FAILED=1
             ls -lR "$CDIR"
         else
             echo "HDD_DIR_LEFT_EMPTY $CDIR"
@@ -203,8 +226,20 @@ elif [ ! -d "$CDIR" ]; then
 fi
 
 ls -l "$PLUG" /mnt/hbdebug
+prog "95 FINISHING"
 flush
 
+[ "$FLASH_OK" = 1 ] || FAILED=1
+if [ "$FAILED" = 1 ]; then
+    prog "ERR CARPLAY NOT REMOVED - SEE CPLRECOVERY.TXT"
+    [ "$CHANGED" = 1 ] && [ -n "$PROGRESS" ] && sleep 5      # time to read it before the restart
+elif [ "$CHANGED" = 1 ] && [ -z "$REBOOT_BIN" ]; then
+    prog "100 RESTART CIC: HOLD VOLUME KNOB 25 S"
+elif [ "$CHANGED" = 1 ]; then
+    prog "100 DONE - RESTARTING CIC"
+else
+    prog "100 NOTHING TO REMOVE"
+fi
 if [ "$CHANGED" = 1 ]; then
     if [ -n "$REBOOT_BIN" ]; then
         echo "REMOVED_REBOOTING"
