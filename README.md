@@ -122,7 +122,7 @@ After a plain clone, run `git submodule update --init --recursive`. How to build
 
 ## Required CIC coding
 
-Code the CIC, then the Combox or MULF2 if the car has one (e.g. with NCS Expert on E-series or E-Sys on F-series), and
+Code the CIC, then the Combox if the car has one (e.g. with NCS Expert on E-series or E-Sys on F-series), and
 restart the CIC:
 
 | Component             | Field           | Set to                                                                 |
@@ -131,8 +131,6 @@ restart the CIC:
 | CIC                   | `SVS`           | `aktiv`                                                                |
 | CIC                   | `MIC_OVER_MOST` | `aktiv` (`nicht_aktiv` if the microphone is wired directly to the CIC) |
 | Combox                | `BT_EIN_AUS`    | `aktiv`                                                                |
-| MULF2 High, no TCU    | `MIC_SOURCE`    | `mic_from_wire` (not confirmed on a car yet)                           |
-| MULF2 High with a TCU | `MIC_SOURCE`    | `mic_from_most_or_no_mic` (not confirmed on a car yet)                 |
 | MULF2 basic           | nothing to code |                                                                        |
 | TCU                   | nothing to code |                                                                        |
 
