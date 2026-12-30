@@ -17,6 +17,7 @@ New in this fork:
 
 ### Added
 
+- The installer shows its progress on the CIC's screen, then `DONE - RESTARTING CIC`, `ALREADY UP TO DATE` or what went wrong. The screen is AAPlugin's (`aapsplash`). If it cannot be drawn, the install goes on without it.
 - Support for HmiMain `B1107-501-1123G` Build 21 (F20), not tested in a car: the addresses are by 9gga, from [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto). Dark mode from the car's lights, GPS and the speech language are not there on this build.
 
 ## 2026.12.30

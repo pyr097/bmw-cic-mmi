@@ -259,7 +259,7 @@ records both language numbers and every request, answer and page update.
 
 ## Licence
 
-GPL-3.0 (`LICENSE`), except `src/dsp/` (cicaalive and dspload, AAPlugin's code with our changes: PolyForm
+GPL-3.0 (`LICENSE`), except `src/dsp/` (cicaalive, dspload and cplsplash, AAPlugin's code with our changes: PolyForm
 Noncommercial 1.0.0, `src/dsp/LICENSE.md`). The third-party components are in `../NOTICE`.
 
 ## References

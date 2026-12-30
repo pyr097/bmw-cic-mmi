@@ -42,6 +42,7 @@ if [ ! -d "$USB/CPL" ]; then
     exit 79
 fi
 PAY="$USB/CPL"
+SPLASH=
 LOG="$USB/CPLINSTALL.TXT"
 PLUG=/mnt/EFS_RO/Hmi/data/ro/Plugins
 V=/tmp/cpl_dspload
@@ -57,7 +58,17 @@ prog() {
     [ -n "$CPL_PROGRESS" ] && echo "$*" >"$CPL_PROGRESS"
     return 0
 }
+# Started by the CIC itself: our own progress screen (CPL/cplsplash), fed by the same steps. The menu draws its own.
+# Without it, or when it cannot draw, the install goes on as before.
+if [ -z "$CPL_PROGRESS" ] && [ -f "$PAY/cplsplash" ]; then
+    CPL_PROGRESS=/tmp/cpl_progress
+    SPLASH=1
+fi
 prog "2 STARTING"
+if [ -n "$SPLASH" ] && cp "$PAY/cplsplash" /tmp/cplsplash && chmod 755 /tmp/cplsplash; then
+    LD_LIBRARY_PATH=/usr/lib:/lib:/lib/dll:/proc/boot:$LD_LIBRARY_PATH /tmp/cplsplash 300 "$USB" "$CPL_PROGRESS" </dev/null >/dev/null 2>&1 &
+    echo "SPLASH_STARTED"
+fi
 
 cp "$PAY/dspload" "$V" && chmod 755 "$V" || {
     echo NO_HELPER
@@ -109,8 +120,12 @@ inst() {
 flush
 if [ "$CPL_FAILED" = 1 ]; then
     prog "ERR CARPLAY INSTALL STOPPED - SEE CPLINSTALL.TXT"
+elif [ "$CHANGED" = 1 ] && [ -n "$SPLASH" ]; then
+    prog "100 DONE - RESTARTING CIC"
 elif [ "$CHANGED" = 1 ]; then
     prog "100 CARPLAY INSTALLED"
+elif [ -n "$SPLASH" ]; then
+    prog "100 ALREADY UP TO DATE"
 else
     prog "100 CARPLAY UP TO DATE"
 fi
@@ -124,6 +139,7 @@ if [ "$CHANGED" = 1 ] && [ -n "$CPL_DEFER_REBOOT" ]; then
 elif [ "$CHANGED" = 1 ]; then
     if [ "$CPL_FAILED" = 1 ]; then
         echo "FAILED_REBOOTING (changes need the restart)"
+        [ -n "$SPLASH" ] && sleep 5                      # time to read it
     else
         echo "INSTALLED_REBOOTING"
     fi

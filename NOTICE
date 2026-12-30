@@ -16,7 +16,7 @@ Third-party components and notices
 ---------------------------------
 Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)
 
-CPL/cicaalive and CPL/dspload (source: cpl/src/dsp/) are standalone executables derived from AAPlugin
+CPL/cicaalive, CPL/dspload and CPL/cplsplash (source: cpl/src/dsp/) are standalone executables derived from AAPlugin
 (https://github.com/josemalm32/bmw-cic-androidauto) and remain licensed under
 the PolyForm Noncommercial License 1.0.0 (see AAPLUGIN-LICENSE.md,
 https://polyformproject.org/licenses/noncommercial/1.0.0) — NOT the GNU GPL

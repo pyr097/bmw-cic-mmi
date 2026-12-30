@@ -39,6 +39,7 @@ branch `milestone` as of 30 December 2026 (commit `11a51cf`), which is newer tha
 
 - The steering wheel's MODE button can control CarPlay, for example next and previous track. Off by default.
 - A held MODE button or scroll wheel acts after 0.7 s instead of when it is let go.
+- The installer shows a progress screen on the CIC.
 - The Wi-Fi channel of the wireless dongle can be set to 36 or 149, for iPhones that do not see channel 36.
 - Support for the HmiMain builds `CIC_L5 B1107-501-1123B` (Rolls-Royce) and `B1107-501-1123G` (F20, not tested in a car).
 - The install menu shows whether `SVS` and `MIC_OVER_MOST` are coded right (source only, see the table above).
@@ -68,7 +69,7 @@ You need a **CIC HIGH** with the [coding below](#required-cic-coding). NBT, NBT 
 
 1. Extract `cic_cpl-<version>.zip` to the root of an empty FAT32 USB stick.
 2. Start the car and wait until the CIC has **fully started**.
-3. Plug in the stick. There is no progress screen. Do not switch the car off or pull the stick: the CIC restarts by itself
+3. Plug in the stick. The screen shows the progress. Do not switch the car off or pull the stick: the CIC restarts by itself
    when it is done.
 4. Unplug the stick, plug in your iPhone, open **Multimedia → Apple CarPlay** and select **Connect**.
 
@@ -140,7 +141,7 @@ This fork is mostly other people's work. Thank you to:
 | Who | For |
 | --- | --- |
 | [wdijahah](https://github.com/wdijahah) | The [original project](https://github.com/wdijahah/bmw-cic-mmi), its CarPlay plugin and releases |
-| [josemalm32](https://github.com/josemalm32) | [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto), which the original grew from. The video feeder and DSP loader in `cpl/src/dsp/` are its code |
+| [josemalm32](https://github.com/josemalm32) | [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto), which the original grew from. The video feeder, the DSP loader and the installer's progress screen in `cpl/src/dsp/` are its code |
 | [frvnzz](https://github.com/frvnzz) (Franz) | Nearly all the fixes and features this fork adds, from [frvnzz/bmw-cic-mmi](https://github.com/frvnzz/bmw-cic-mmi) |
 | [Smart-Zeppelin](https://github.com/Smart-Zeppelin) (Max Val) | The Russian texts, from [Smart-Zeppelin/bmw-cic-mmi](https://github.com/Smart-Zeppelin/bmw-cic-mmi) |
 | [zedspeirs-main](https://github.com/zedspeirs-main) | The Bluetooth reply nesting limit, from [zedspeirs-main/bmw-cic-mmi](https://github.com/zedspeirs-main/bmw-cic-mmi) |
