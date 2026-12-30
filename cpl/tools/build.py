@@ -394,6 +394,16 @@ def stub_lib(t, out, soname, names):
     return out / soname
 
 
+def version_flags(b, lib, ver):
+    """PACKAGE_VERSION for lib, from a header: started from Windows, the QNX tools' old cygwin takes the quotes of
+    -DPACKAGE_VERSION="..." for the start of a quoted argument and swallows the rest of the command line."""
+    h = b / f'{lib}_version.h'
+    text = f'#define PACKAGE_VERSION "{ver}"\n'.encode()
+    if not h.is_file() or h.read_bytes() != text:
+        h.write_bytes(text)
+    return ['-include', rel(h)]
+
+
 def compile_all(t, srcs, obj, flags, deps=()):
     """deps: headers outside the sources' own trees that every object depends on (a change rebuilds them all)."""
     obj.mkdir(parents=True, exist_ok=True)
@@ -494,7 +504,7 @@ def build_libcicplay(t, b, mbedtls):
                         ['-std=gnu99', '-m4', '-ml', '-D_QNX_SOURCE', '-fPIC', '-O2',
                          '-finline-functions', '-finline-limit=2000', '-Wall', '-Wno-unused-function',
                          '-DLC_ONLY_DECODER', '-DELD_DEC', '-DDISABLE_SBR', '-DHAVE_INTTYPES_H=1', '-DHAVE_STRING_H=1',
-                         '-DNDEBUG', '-DPACKAGE_VERSION="2.11.4"', '-I' + rel(faad / 'include'),
+                         '-DNDEBUG'] + version_flags(b, 'faad2', '2.11.4') + ['-I' + rel(faad / 'include'),
                          '-I' + rel(faad / 'libfaad'), '-I' + rel(SRC / 'cic')],
                         deps=sorted((faad / 'libfaad').glob('*.h')) + [SRC / 'cic/aac_fb.h', SRC / 'cic/aac_spectrum.h'])
     # libopus (decoder and encoder, mono voice) in fixed point: deterministic and byte-for-byte
@@ -510,7 +520,7 @@ def build_libcicplay(t, b, mbedtls):
     objs += compile_all(t, opus_srcs, b / 'obj/opus',
                         ['-std=gnu99', '-m4', '-ml', '-D_QNX_SOURCE', '-fPIC', '-O2', '-Wall', '-DOPUS_BUILD',
                          '-DFIXED_POINT', '-DDISABLE_FLOAT_API', '-DVAR_ARRAYS', '-DHAVE_LRINTF',
-                         '-DPACKAGE_VERSION="1.5.2"', '-DOPUS_SH4_ASM']
+                         '-DOPUS_SH4_ASM'] + version_flags(b, 'opus', '1.5.2')
                         + ['-I' + rel(opus / d) for d in ('', 'include', 'celt', 'silk', 'silk/fixed')])
     objs += compile_all(t, [opus / 'celt/sh4/celt_sh4.S', opus / 'silk/sh4/silk_sh4.S'], b / 'obj/opus',
                         ['-m4', '-ml', '-fPIC'])

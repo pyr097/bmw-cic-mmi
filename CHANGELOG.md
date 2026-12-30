@@ -49,7 +49,7 @@ From [frvnzz](https://github.com/frvnzz/bmw-cic-mmi):
 ### Changed
 
 - Clearer and corrected Russian texts (Max Val, [Smart-Zeppelin](https://github.com/Smart-Zeppelin/bmw-cic-mmi), `ad821f0`).
-- The build runs from Windows PowerShell: it finds Git for Windows' bash (or `BASH_EXE`), uses the Python it was started with, and writes no Windows line ends to the stick.
+- The build runs from Windows PowerShell: it finds Git for Windows' bash (or `BASH_EXE`), uses the Python it was started with, passes no quotes to the QNX compiler (its old cygwin misreads them) and writes no Windows line ends to the stick.
 - The version is 2026.12.30, so logs show which build is installed.
 - READMEs: CarPlay only, in English only, with credits and what changes from the original.
 - FAQ and README corrections: known limits, BimmerCode names, the TP-Link T600UB Nano, "Connecting" on wireless (frvnzz, `debc72f`, `851f95b`, `9dfda61`, `b72dda0`, `bb941d7`, `1e1f442`, `4178db2`).
