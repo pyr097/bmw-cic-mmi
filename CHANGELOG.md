@@ -26,8 +26,13 @@ From [frvnzz](https://github.com/frvnzz/bmw-cic-mmi):
 - `/feedback` and `/info` survive a failed allocation (`119e6c6`).
 - `libcicplay.so` links with GCC 13 too (`39b2f1b`).
 
+From [pyr097's AAPlugin](https://github.com/pyr097/bmw-cic-androidauto) (Android Auto):
+
+- Wireless: lwIP's timers and receive timeouts no longer depend on the CIC's clock. When the CIC set its clock back during a drive, a quiet phone could be dropped (`bb04a0a`).
+
 New in this fork:
 
+- The same for the cable's connection (usbmux) and the iAP2 tunnel inside AirPlay, which waited on the CIC's clock too.
 - If the video helper (`cicaalive`) crashes or is killed while a new display start waits for it to close, the DSP is restarted before that start. The original covered only the helper's own "DSP stuck" exit. The idea is from frvnzz's `70d480a`.
 
 ### Added
@@ -38,6 +43,7 @@ From [frvnzz](https://github.com/frvnzz/bmw-cic-mmi):
 - A held MODE button or scroll wheel acts at 0.7 s, not when it is let go (`a1c6288`).
 - `wifichannel.txt` sets the channel of the dongle's Wi-Fi, 36 or 149 (`621438a`).
 - Support for HmiMain `CIC_L5 B1107-501-1123B` (Rolls-Royce), with dark mode and the speech language (`e7be917`, `fa8f0ac`, `37f61f0`).
+- Support for HmiMain `B1107-501-1123G` Build 21 (F20), not tested in a car: the addresses are by 9gga, from [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto). Dark mode from the car's lights, GPS and the speech language are not there on this build.
 - The install menu shows whether `SVS` and `MIC_OVER_MOST` are coded right (`d13e7a5`).
 - Fuzz tests for the code that takes input from the phone (`b2c30f5`).
 

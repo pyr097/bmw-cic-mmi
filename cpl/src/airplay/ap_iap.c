@@ -48,9 +48,10 @@ struct ap_iap {
     struct ap_cipher cipher;
 };
 
+/* On iap->cond's clock: not the CIC's time of day, which it corrects while it runs. */
 static void deadline_after(struct timespec *ts, int ms)
 {
-    clock_gettime(CLOCK_REALTIME, ts);
+    clock_gettime(CLOCK_MONOTONIC, ts);
     ts->tv_sec += ms / 1000;
     ts->tv_nsec += (long)(ms % 1000) * 1000000L;
     if (ts->tv_nsec >= 1000000000L) {
@@ -278,7 +279,11 @@ struct ap_iap *ap_iap_open(struct ap_session *s, const uint8_t key[32], int *por
     /* Only the read key is used: we never send on this connection. */
     ap_cipher_init(&iap->cipher, key, key);
     pthread_mutex_init(&iap->lock, NULL);
-    pthread_cond_init(&iap->cond, NULL);
+    pthread_condattr_t ca;
+    pthread_condattr_init(&ca);
+    pthread_condattr_setclock(&ca, CLOCK_MONOTONIC);
+    pthread_cond_init(&iap->cond, &ca);
+    pthread_condattr_destroy(&ca);
     iap->listen_fd = ap_net_tcp_listen(s->server->cfg.listen_address, 0, port);
     if (iap->listen_fd < 0 || pthread_create(&iap->thread, NULL, tunnel_main, iap) != 0) {
         ap_net_close(iap->listen_fd);

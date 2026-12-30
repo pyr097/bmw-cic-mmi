@@ -59,21 +59,16 @@ u32_t sys_now(void)
     return (u32_t)mono_ms();
 }
 
-/* Condition variables wait on CLOCK_MONOTONIC where the system lets us
- * choose (Linux); elsewhere on CLOCK_REALTIME, the POSIX default. */
-#if defined(__linux__)
+/* Condition variables wait on CLOCK_MONOTONIC, on the CIC too: it corrects its clock while it runs, and set back by some
+ * minutes CLOCK_REALTIME would hold lwIP's timers (retransmissions, keepalive, ARP) and every receive timeout for as
+ * long. As the rest of CarPlay waits. */
 #define WAIT_CLOCK CLOCK_MONOTONIC
-#else
-#define WAIT_CLOCK CLOCK_REALTIME
-#endif
 
 static void cond_init(pthread_cond_t *c)
 {
     pthread_condattr_t a;
     pthread_condattr_init(&a);
-#if defined(__linux__)
-    pthread_condattr_setclock(&a, CLOCK_MONOTONIC);
-#endif
+    pthread_condattr_setclock(&a, WAIT_CLOCK);
     pthread_cond_init(c, &a);
     pthread_condattr_destroy(&a);
 }

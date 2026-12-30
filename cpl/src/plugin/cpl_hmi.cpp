@@ -1387,6 +1387,8 @@ static CamBuild kCamBuilds[] = {
     /* B1003-500-0947D: as 0947B */
     {"B1003-500-0947D (Build 53)", 0x08dc6f28UL, 0x08d005e0UL, 0x088a8804UL, 0x4f222fe6UL, 0x88015041UL, 0x088ad39cUL, 0x088a793cUL, 1},
     {"B1203-490-1203A (Build 100)", 0x092f472cUL, 0x091f3ec4UL, 0x08af90c8UL, 0x4f222fe6UL, 0x88015041UL, 0x08afb27cUL, 0x08af8200UL, 0},
+    /* from AAPlugin, not tested in a car */
+    {"B1107-501-1123G (Build 21)", 0x092e08d8UL, 0x091e0af8UL, 0x08aece8cUL, 0x4f222fe6UL, 0x88015041UL, 0x08aef040UL, 0x08aebfc4UL, 0},
 };
 static const CamBuild* g_cam_b = 0;   /* checked: the guard works */
 /* g_cam: above, with the display's state */

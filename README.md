@@ -31,6 +31,7 @@ branch `milestone` as of 30 December 2026 (commit `11a51cf`), which is newer tha
 - If the video helper crashes while a new CarPlay start is waiting, the video chip is restarted before that start.
 - The Siri and call microphone waits properly for the speech language on Asian CICs, and Connect works meanwhile.
 - The installer can run again when CarPlay has never been started.
+- CarPlay no longer drops when the CIC corrects its clock during a drive.
 - Several crashes and memory errors are gone (long log lines, choosing a phone during a call, out-of-memory cases, damaged pair records).
 - CIC messages over CarPlay stay off on HmiMain B0909-500-0920E, where they made CarPlay black.
 
@@ -39,7 +40,7 @@ branch `milestone` as of 30 December 2026 (commit `11a51cf`), which is newer tha
 - The steering wheel's MODE button can control CarPlay, for example next and previous track. Off by default.
 - A held MODE button or scroll wheel acts after 0.7 s instead of when it is let go.
 - The Wi-Fi channel of the wireless dongle can be set to 36 or 149, for iPhones that do not see channel 36.
-- Support for the Rolls-Royce HmiMain `CIC_L5 B1107-501-1123B`.
+- Support for the HmiMain builds `CIC_L5 B1107-501-1123B` (Rolls-Royce) and `B1107-501-1123G` (F20, not tested in a car).
 - The install menu shows whether `SVS` and `MIC_OVER_MOST` are coded right (source only, see the table above).
 - The install menu offers CarPlay only, and leaves other plugins on the CIC alone.
 - Works next to an Android Auto plugin on the same CIC: [how to use both](#android-auto-and-carplay-together).
@@ -144,6 +145,7 @@ This fork is mostly other people's work. Thank you to:
 | [Smart-Zeppelin](https://github.com/Smart-Zeppelin) (Max Val) | The Russian texts, from [Smart-Zeppelin/bmw-cic-mmi](https://github.com/Smart-Zeppelin/bmw-cic-mmi) |
 | [zedspeirs-main](https://github.com/zedspeirs-main) | The Bluetooth reply nesting limit, from [zedspeirs-main/bmw-cic-mmi](https://github.com/zedspeirs-main/bmw-cic-mmi) |
 | [klappstuhlpy](https://github.com/klappstuhlpy) | [klappstuhlpy/bmw-cic-mmi](https://github.com/klappstuhlpy/bmw-cic-mmi), reviewed for this fork; its phone-state interface is not included |
+| 9gga | The HmiMain `B1107-501-1123G` addresses |
 | jmalm and scrypt_tokens | The install menu |
 
 **Contributors to the original project**, whose work is in here too: SwissTemp, Denis Serdtsev (as4), Szymon Orzeł
