@@ -7,12 +7,11 @@ This page says how to send a change as a pull request. Problems and new HmiMain 
 
 - **Send fixes as a pull request.** Search the open pull requests first, and before a larger feature ask in an issue:
   the maintainer may already have the same change, released or on its way.
-- **Base your branch on `milestone` and open the pull request against it.**
+- **Base your branch on `main` and open the pull request against it.** It is the only branch.
 - **Leave out unrelated commits and files.**
-- **Leave `aa/` as it is.** It stays unchanged until this repository is merged back into
-  [josemalm32/bmw-cic-androidauto](https://github.com/josemalm32/bmw-cic-androidauto). Send Android Auto changes
-  there.
-- **Say why a new setting is needed.** Settings that people rarely change belong in the install menu or in `CPLSET/`
+- **Leave `aa/` as it is.** The CarPlay build only takes Mbed TLS and the script encoder from it. Send Android Auto changes
+  to [pyr097/bmw-cic-androidauto](https://github.com/pyr097/bmw-cic-androidauto).
+- **Say why a new setting is needed.** Settings that people rarely change belong in `CPLSET/`
   on the stick rather than in the plugin on the CIC.
 - **Keep the flash small.** `CPPlugin.so` lives in the CIC's NOR flash, which has little room. Put code and texts in
   `libcicplay.so` on the HDD where you can.
@@ -33,4 +32,5 @@ In the description, say:
 ## Building
 
 [cpl/README.md](cpl/README.md#getting-the-sources) says how to get the sources (with their submodules) and build the
-stick. Releases, named by date (for example 2026.12.16), are made by the maintainer.
+stick. Releases are made by the maintainer and named by date, with a number for
+another one on the same day (for example 2026.12.30.2).

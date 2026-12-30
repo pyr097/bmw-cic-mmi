@@ -1,8 +1,20 @@
 # bmw-cic-mmi: Apple CarPlay for the BMW CIC head unit
 
 Wired and wireless Apple CarPlay as a native plugin for the BMW CIC HIGH head unit (2009-2013), installed from a USB
-stick. This is a fork of [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi) that joins the CarPlay fixes
-and features of several other forks in one branch.
+stick.
+
+**This version is made and maintained by [pyr097](https://github.com/pyr097), with [Claude](https://claude.ai).** It is based
+on the original [bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi) by [wdijahah](https://github.com/wdijahah), which grew
+from [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto) by [josemalm32](https://github.com/josemalm32).
+
+What pyr097 and Claude added:
+
+- The best CarPlay fixes and features of several forks, joined and checked in one version.
+- CarPlay and Android Auto on the same CIC: [how to use both](#android-auto-and-carplay-together).
+- The progress screen in CarPlay's installer and uninstaller, based on AAPlugin's.
+- Fixes of its own, such as CarPlay no longer depending on the CIC's clock by cable, and a build that runs on Windows.
+
+Everyone else whose work is in here is in the [credits](#credits).
 
 > [!WARNING]
 > **Use at your own risk.** Keep a stick with `cic_cpl-recovery.zip`, which removes CarPlay, at hand.
@@ -16,12 +28,13 @@ and features of several other forks in one branch.
 | [`com/c64avc/`](com/c64avc/README.md)     | H.264 High-profile decoder blob for the CIC's DM642 DSP        |
 | `com/wireless/realtek/`                   | Realtek's RTL8821CU Wi-Fi and Bluetooth firmware               |
 | [`com/instmenu/`](com/instmenu/README.md) | On-screen install menu (source only: not part of the stick built here) |
+| [`aa/`](aa/README.md)                     | Mbed TLS and a script encoder the build uses, kept from the original project |
 | [`CHANGELOG.md`](CHANGELOG.md)            | Every change in this fork, with its author                     |
 
 ## What changes from the original
 
-Compared with [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi). This fork starts from its development
-branch `milestone` as of 30 December 2026 (commit `11a51cf`), which is newer than its `main`, and adds:
+Compared with [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi). This fork has everything in its
+release 2026.12.19 (30 December 2026), and adds:
 
 **Fixes**
 
@@ -39,7 +52,7 @@ branch `milestone` as of 30 December 2026 (commit `11a51cf`), which is newer tha
 
 - The steering wheel's MODE button can control CarPlay, for example next and previous track. Off by default.
 - A held MODE button or scroll wheel acts after 0.7 s instead of when it is let go.
-- The installer shows a progress screen on the CIC.
+- The installer and the uninstaller show a progress screen on the CIC.
 - The Wi-Fi channel of the wireless dongle can be set to 36 or 149, for iPhones that do not see channel 36.
 - Support for the HmiMain builds `CIC_L5 B1107-501-1123B` (Rolls-Royce) and `B1107-501-1123G` (F20, not tested in a car).
 - The install menu shows whether `SVS` and `MIC_OVER_MOST` are coded right (source only, see the table above).
@@ -139,10 +152,11 @@ microphone: [Troubleshooting](cpl/README.md#troubleshooting).
 
 ## Credits
 
-This fork is mostly other people's work. Thank you to:
+Most of the code comes from the original project and the forks below. Thank you to:
 
 | Who | For |
 | --- | --- |
+| [pyr097](https://github.com/pyr097), with [Claude](https://claude.ai) | This version: joining the forks, using it next to Android Auto, the installer screens, the Windows build, further fixes, documentation and releases |
 | [wdijahah](https://github.com/wdijahah) | The [original project](https://github.com/wdijahah/bmw-cic-mmi), its CarPlay plugin and releases |
 | [josemalm32](https://github.com/josemalm32) | [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto), which the original grew from. The video feeder, the DSP loader and the installer's progress screen in `cpl/src/dsp/` are its code |
 | [frvnzz](https://github.com/frvnzz) (Franz) | Nearly all the fixes and features this fork adds, from [frvnzz/bmw-cic-mmi](https://github.com/frvnzz/bmw-cic-mmi) |

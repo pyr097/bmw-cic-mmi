@@ -1,5 +1,11 @@
 # AAPlugin: Android Auto for BMW CIC HIGH
 
+> **Not built or released here.** This folder is an old copy of
+> [josemalm32's AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto), kept from the original project. The CarPlay
+> build only uses its Mbed TLS (`third_party/mbedtls`) and script encoder (`tools/encdec_sh.py`). The text below is about that
+> old version. For Android Auto that works next to this CarPlay, see
+> [pyr097/bmw-cic-androidauto](https://github.com/pyr097/bmw-cic-androidauto).
+
 Native HMI plugin that runs **wired Android Auto** on the screen of a BMW with a
 **CIC HIGH** head unit (SuperH SH4, QNX 6.3.2). No extra hardware: it uses the CIC's
 own video DSP (TI DM642) for decoding, the car's audio path and the iDrive controller.

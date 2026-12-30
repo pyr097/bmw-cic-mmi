@@ -1,12 +1,12 @@
 name: Problem report
-description: CarPlay, Android Auto or the install menu does not work as it should on a supported CIC.
+description: CarPlay or its installer does not work as it should on a supported CIC.
 body:
   - type: markdown
     attributes:
       value: |
         Please read the [FAQ](https://github.com/pyr097/bmw-cic-mmi/blob/main/FAQ.md) first. The fields below follow its section [What do I put in an issue?](https://github.com/pyr097/bmw-cic-mmi/blob/main/FAQ.md#what-do-i-put-in-an-issue)
 
-        Android Auto here is AAPlugin (`aa/`), which comes from josemalm32's [bmw-cic-androidauto](https://github.com/josemalm32/bmw-cic-androidauto).
+        This is for CarPlay only. Report Android Auto problems in [bmw-cic-androidauto](https://github.com/pyr097/bmw-cic-androidauto/issues).
 
         **Never attach `fs0.img`.** It holds your VIN and other private data.
   - type: dropdown
@@ -15,8 +15,8 @@ body:
       label: Which part
       options:
         - CarPlay
-        - Android Auto
-        - Install menu
+        - Installer or uninstaller
+        - Switching between CarPlay and Android Auto
     validations:
       required: true
   - type: input
@@ -24,7 +24,7 @@ body:
     attributes:
       label: Release
       description: The release you installed.
-      placeholder: "2026.12.16"
+      placeholder: "2026.12.30.2"
     validations:
       required: true
   - type: input
@@ -73,11 +73,9 @@ body:
       label: Logs
       description: >-
         Zip only the files named below and attach the .zip here.
-        CarPlay: the files the [FAQ](https://github.com/pyr097/bmw-cic-mmi/blob/main/FAQ.md#what-do-i-put-in-an-issue)
+        The files the [FAQ](https://github.com/pyr097/bmw-cic-mmi/blob/main/FAQ.md#what-do-i-put-in-an-issue)
         lists, with logging on.
-        Android Auto ([bmw-cic-androidauto](https://github.com/josemalm32/bmw-cic-androidauto)):
-        `AAINSTALL.TXT` and the `AALOGS/` folder, with Logs ON on the Android Auto page.
-        Install menu: `INSTMENU.TXT` and `INSTALL.TXT`.
+        Uninstaller: `CPLRECOVERY.TXT`.
         No call or Siri audio: only `CPLINSTALL.TXT`, attached as it is.
     validations:
       required: true

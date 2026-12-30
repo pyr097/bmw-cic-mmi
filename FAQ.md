@@ -33,12 +33,10 @@ How to tell which one you have:
 - **Screen:** CIC HIGH has a wide 8.8" or 10.2" screen. Business has a smaller 6.5" one.
 - **Installer:** `CICINFO.TXT` on the stick names the project, e.g. `CicHighEceUsaRoot` on CIC HIGH.
 
-Support depends on the **HmiMain build**, not the car model or the head unit's part number. The install menu names it
-in `INSTMENU.TXT` on the stick (`build: HmiMain CIC_L6_..._Release B....-...-.... Build N ...`), on a supported build
-followed by `build: CarPlay's HmiMain profile ...`. On any other build it offers only Extract FS0, or copies FS0 to the
-stick by itself after a 10 s countdown if it cannot read the iDrive knob. If the log says `build name not found`,
-`cpl/tools/extract_fs0.py` prints the build from that copy. Compare it with the list in
-[`cpl/README.md`](cpl/README.md#supported-hmimain-builds).
+Support depends on the **HmiMain build**, not the car model or the head unit's part number. The supported ones are listed
+in [`cpl/README.md`](cpl/README.md#supported-hmimain-builds). To see yours after installing, press Connect once, plug the
+install stick in again, and look in `CPLOGS/plugin.log` on it: `HmiMain profile ...` names a supported build. On any other
+build Connect shows "Unsupported Version".
 
 ### Which iPhones work?
 
@@ -47,12 +45,11 @@ Wired CarPlay needs **iOS 16 or later**.
 ### What coding does the car need?
 
 `REMOTE_HMI = aktiv` and `SVS = aktiv`, see [`README.md`](README.md#required-cic-coding). Without `REMOTE_HMI` the
-plugin installs but never appears under CD/Multimedia, and the install menu says "Coding: REMOTE_HMI not aktiv". Cars
-that came without BMW Apps may also need `A4A`, `A4A_REMOTE_APPS`, `TERMINAL_UI` and `CONNECTED_DRIVE` set active.
+plugin installs but never appears under CD/Multimedia. Cars that came without BMW Apps may also need `A4A`, `A4A_REMOTE_APPS`, `TERMINAL_UI` and `CONNECTED_DRIVE` set active.
 
 In BimmerCode both are under Headunit > Expert mode, but they can be in different groups there. Use the search bar to
 find them (on an iPhone, swipe down on the list to see it). A coding app can show `aktiv` although the CIC does not have
-it: `INSTMENU.TXT` on the install stick has the value of `REMOTE_HMI` the CIC reads.
+it: if CarPlay does not appear, read the coding back from the CIC and restart it.
 
 ### Which USB port do I use?
 
@@ -68,20 +65,22 @@ Dump and extract `HmiMain` and `dvd_dm642.bin` as described in
 [`cpl/README.md`](cpl/README.md#supported-hmimain-builds), and open an issue with them. Never upload `fs0.img`: it holds
 your VIN and other private data. Search the open issues first, because your build may already have been reported.
 
-If the install menu says **CIC Update Required** (the 2008 builds 0831B, 0835C and 0846A), the build cannot load plugins
-at all: update the CIC's software first, no issue needed. **Update Recommended** is only advice: CarPlay works there, but
-a USB hang can need a CIC restart.
+The 2008 builds 0831B, 0835C and 0846A cannot load plugins at all: update the CIC's software first, no issue needed. On
+builds up to B1103 CarPlay works, but a USB hang can need a CIC restart, so an update is recommended there too.
 
 ### Why does the stick do nothing?
 
-No menu on the screen and no `INSTALL.TXT` on the stick afterwards? Check the port, then that the stick is FAT32 and the
+No progress screen and no `CPLINSTALL.TXT` on the stick afterwards? Check the port, then that the stick is FAT32 and the
 zip's contents are at its root, not in a folder. The stick also has to be partitioned as MBR: the CIC runs none of its
 scripts from a GPT stick, which Windows may create. It doesn't need to be under 8 GB: 64 GB sticks work too. Plug it in
 once the CIC has fully started.
 
 ### How do I update to a new release?
 
-Put the new release on the stick the same way and plug it in again. The CarPlay installer replaces only what changed.
+Put the new release on an empty stick and plug it in as the first time. You do not have to remove the old version. The
+installer replaces only what changed, and keeps your settings and paired phones. A setting you changed in `CPLSET/` on the
+old stick has to be changed on the new one too. Auto-open follows the stick: with `CPLSET/autostart.off` there, as the stick
+comes, it is off after an update.
 
 ## CarPlay
 
@@ -119,13 +118,17 @@ The music is turned down to the car's navigation prompt volume. Turn the volume 
 Yes, one at a time: see [Android Auto and CarPlay together](README.md#android-auto-and-carplay-together). This fork installs
 CarPlay only and leaves an Android Auto plugin on the CIC alone.
 
+If Connect says "Turn off Wireless in Android Auto", that plugin has the Wi-Fi dongle: turn its **Wireless** setting off.
+
 If you remove one, the other stays. Installing it again afterwards is recommended, but not required.
 
 ### What do I put in an issue?
 
-- Car, year, HmiMain build (from `INSTMENU.TXT`), DSP image (the `IMAGE` line in `CPLINSTALL.TXT`), and the release
+- Car, year, HmiMain build (from `CPLOGS/plugin.log`, see [Which head units work?](#which-head-units-work)), DSP image (the `IMAGE` line in `CPLINSTALL.TXT`), and the release
   you installed.
 - Phone model and OS version, wired or wireless, and which adapter.
-- With `logs.on` in `CPLSET/`: `CICINFO.TXT`, `CPLINSTALL.TXT` and the `CPLOGS/` folder from the stick.
+- `CICINFO.TXT`, `CPLINSTALL.TXT` and the `CPLOGS/` folder from the stick, after plugging it in once more following the
+  problem. Logging is on unless you turned it off in Settings or removed `CPLSET/logs.on` before installing.
+- If the progress screen did not appear: `CPLSPLASH.TXT` too.
 
 Do not attach `fs0.img` or your `MFI/` files.

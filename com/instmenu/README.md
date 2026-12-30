@@ -1,8 +1,11 @@
 # instmenu: an on-screen install menu for CarPlay
 
+> **Not part of the stick built here.** `cpl/tools/build.py` does not build this menu, and the releases of this fork do not
+> have it: their installer shows a progress screen instead. This page describes the source.
+
 An install stick with a menu. When it is plugged into the running CIC, the menu comes up on the screen:
 turn the iDrive knob to choose **Install CarPlay**, **Config** or
-**Close**, and press to confirm. A progress bar follows each plugin's install, then the CIC restarts once.
+**Close**, and press to confirm. A progress bar follows the install, then the CIC restarts once.
 
 Under the title the menu shows the stick's version and **CIC Supported** when the CIC's own `codingtool` reads
 `REMOTE_HMI` aktiv (HmiMain loads plugins only then), else **Coding: REMOTE_HMI not aktiv** (another value) or
@@ -36,8 +39,8 @@ B1107 or later build is recommended. A coding text stays as it is.
 
 CarPlay already on the CIC (its `.so` in the flash's `Plugins/` folder; files left on the hard disk alone do not count)
 has **Update CarPlay** instead (its installer replaces only the files that differ), and **Uninstall CarPlay**. Other plugins on the CIC are not offered, looked at or changed.
-Uninstall asks once more, then removes that plugin (flash and hard disk, with its settings and pairing) and restarts
-the CIC; the other plugin stays. Logs not yet on the stick are saved to `UNINSTALL/` first.
+Uninstall asks once more, then removes CarPlay (flash and hard disk, with its settings and pairing) and restarts
+the CIC. Logs not yet on the stick are saved to `UNINSTALL/` first.
 
 **Config** offers:
 
@@ -73,8 +76,7 @@ knob or the buttons around it; the knob goes back to normal when the menu closes
 latest when the CIC restarts. If the menu cannot find the iDrive controller, it installs nothing, and after a
 10 second countdown it extracts the FS0. Pull the stick during the countdown to skip it.
 
-Each plugin is installed by its own stick's installer, unchanged, so the result is the same as with the separate
-sticks.
+CarPlay is installed by its own stick's installer, unchanged, so the result is the same as with that stick.
 
 ## Use
 

@@ -1,12 +1,12 @@
 name: Unsupported HmiMain build or DSP image
-description: The installer stops with DSP_IMAGE_UNKNOWN, Connect shows "Unsupported Version", or the install menu offers only Extract FS0.
+description: The installer stops with DSP_IMAGE_UNKNOWN or Connect shows "Unsupported Version".
 body:
   - type: markdown
     attributes:
       value: |
         Support depends on the HmiMain build and the DSP image, not on the car, but it needs a CIC HIGH: see [Which head units work?](https://github.com/pyr097/bmw-cic-mmi/blob/main/FAQ.md#which-head-units-work). Compare yours with the [supported builds](https://github.com/pyr097/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds) and search the [open issues](https://github.com/pyr097/bmw-cic-mmi/issues) first: your build may already have been reported. If it has, add your files to that issue instead.
 
-        If the install menu offers Install, your HmiMain build is supported. "Coding: REMOTE_HMI not aktiv" under the title ("CIC Unsupported" on 2026.12.19-pr2 and older) then only means the coding is missing. See [What coding does the car need?](https://github.com/pyr097/bmw-cic-mmi/blob/main/FAQ.md#what-coding-does-the-car-need)
+        If CarPlay does not appear in Multimedia at all, check the coding first. See [What coding does the car need?](https://github.com/pyr097/bmw-cic-mmi/blob/main/FAQ.md#what-coding-does-the-car-need)
 
         **Never attach `fs0.img`.** It holds your VIN and other private data.
   - type: input
@@ -39,7 +39,6 @@ body:
       options:
         - The installer stops with DSP_IMAGE_UNKNOWN
         - Connect shows "Unsupported Version"
-        - The install menu offers only Extract FS0 and Close
         - Something else (describe it below)
     validations:
       required: true

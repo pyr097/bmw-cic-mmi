@@ -30,7 +30,8 @@ ICONS_DIR=/path/to/icons \
 ```
 
 The stick is `out/usb/` (copy its contents to the root of a FAT32 stick); `out/cic_cpl-<version>.zip` is the release
-zip, and `out/cic_cpl-recovery.zip` is a stick that uninstalls CarPlay. `--no-blob` builds
+zip, and `out/cic_cpl-recovery.zip` is a stick that uninstalls CarPlay. Both show their progress on the CIC's screen
+(`CPL/cplsplash`). `--no-blob` builds
 without the DSP decoder blobs (the TI tools are then not needed).
 
 ### Building on Windows
@@ -98,16 +99,16 @@ software to a B1107 or later build if you can.
 
 If your HmiMain or DSP image is not listed:
 
-1. Plug the install stick (`com/instmenu`) into the running CIC and choose **Extract FS0** (on the main menu when
-   the HmiMain build is not supported, else under **Config**). It changes nothing on the CIC and writes
-   `CICVER/fs0.img` (raw copy of `/dev/fs0`) and the CIC's version files to `CICVER/` on the stick.
+1. Copy the CIC's flash to a stick. The stick built here cannot do that: use the install stick from the
+   [original project's releases](https://github.com/wdijahah/bmw-cic-mmi/releases), choose only **Extract FS0** in its menu, then **Close**. It changes nothing on the
+   CIC and writes `CICVER/fs0.img` (raw copy of `/dev/fs0`) and the CIC's version files to `CICVER/` on the stick.
 2. On a PC, extract `HmiMain` and `dvd_dm642.bin` from the dump:
 
    ```bash
    python3 cpl/tools/extract_fs0.py CICVER/fs0.img
    ```
 
-3. Open an issue with `HmiMain`, `dvd_dm642.bin`, `CICVER/L6Version.txt`, `INSTMENU.TXT`, and your `plugin.log`. Do not share `fs0.img` itself:
+3. Open an issue with `HmiMain`, `dvd_dm642.bin`, `CICVER/L6Version.txt`, that stick's `INSTMENU.TXT`, and your `plugin.log`. Do not share `fs0.img` itself:
    it contains private vehicle and owner data.
 
 ## Wireless
@@ -155,7 +156,7 @@ touches; if it cannot be written, the mark stays on the choice before.
 - **Always**.
 
 "With lights on" and "At night" need the car's signals. The line under the choices shows what the car says now.
-They are read on every CIC version CarPlay supports; in a car they have been tested on `B1107-501-1123B`.
+They are read on every CIC version CarPlay supports except `B1107-501-1123G`; in a car they have been tested on `B1107-501-1123B`.
 
 ## Settings on the CIC (Settings button)
 
@@ -172,9 +173,8 @@ open. Back goes to the CarPlay page:
 
 The tick is how the setting really is: if its file cannot be written or removed, the setting and its tick stay as they
 were and the line under the rows says "Not saved". If auto-open cannot run, its row says why: "Auto-open (crash)",
-"(noHMI)", "(noUSB)" or "(pause)"; after a crash and while paused its tick is off. Auto-open is the
-same switch as **Auto-open** in the install menu's **Config**. Everything else is set from the stick (the install menu or
-[`CPLSET/`](#settings-on-the-stick-cplset)). A stick installed later also sets these three: `autostart.off` as the stick
+"(noHMI)", "(noUSB)" or "(pause)"; after a crash and while paused its tick is off. Everything else is set from the stick
+([`CPLSET/`](#settings-on-the-stick-cplset)). A stick installed later also sets these three: `autostart.off` as the stick
 has it, `logs.on` and `popups.on` only when the stick has them.
 
 The page is a plain RHMI state. Its rows are `checkbox` components: `model` is a `raBoolModel` (the tick, sent with
@@ -186,7 +186,7 @@ that `updateModel`, a row that is on has a `*` before its name.
 
 ## Settings on the stick (`CPLSET/`)
 
-When CarPlay is installed or updated, from its own stick or from the install menu, the installer copies the files below
+When CarPlay is installed or updated, the installer copies the files below
 from the stick's `CPLSET/` to the CIC (`/mnt/hbdebug/cpl`). Any other file there is ignored unless `switches.list` names
 it, and `switches.list` itself stays on the stick. `CPLINSTALL.TXT` lists each file copied as `SWITCH_SET` and each one
 removed as `SWITCH_REMOVED`.
@@ -204,14 +204,13 @@ have is removed from the CIC, but not `nosvs.on` on a CIC without the voice cont
 | `offdelay.txt` | the seconds from the car switched off to CarPlay's disconnect, 0 to 30, rounded down to a step of 5 | `5` |
 | `wifichannel.txt` | the channel of the wireless dongle's Wi-Fi, `36` or `149`. Only needed if the iPhone does not see the dongle's Wi-Fi, see [Wireless](#wireless) | `36` |
 | `logs.on` | **Logging**, see [Settings](#settings-on-the-cic-settings-button). The stick has one. Past 4 MB a log becomes `<name>.old`, in place of the one before, and a new one begins | off |
-| `autostart.off` | **Auto-open** off, see [Settings](#settings-on-the-cic-settings-button). A stick without it turns Auto-open on | Auto-open on |
+| `autostart.off` | **Auto-open** off, see [Settings](#settings-on-the-cic-settings-button). The stick has one, so Auto-open is off after installing; a stick without it turns Auto-open on | Auto-open on |
 | `popups.on` | [CIC messages over CarPlay](#cic-messages-over-carplay) | off |
 | `apnnav.on` | the experimental navigation prompts on Asian CICs, see [Troubleshooting](#troubleshooting) | off |
 | `nosvs.on` | makes the CIC act as if its voice control FSC (`00170001.swt`) were there; the `SVS` coding is still needed. The installer creates it by itself on a CIC without that file (`CPLINSTALL.TXT`: `SVS_FSC_MISSING`, then `SWITCH_AUTO nosvs.on`, or `SWITCH_KEEP nosvs.on` when an empty one is there already) | off |
 | `switches.list` | file names, one per line, that follow the stick both ways as above. Without it `maxfps.txt` and `autostart.off` are not copied at all | (stays on the stick) |
 
-The install menu's **Config** also sets Auto-open, `drive.txt`, `offdelay.txt` and `apnnav.on`, on the CIC and on the
-stick ([install menu](../com/instmenu/README.md)). `name.txt`, `drive.txt`, `maxfps.txt`, `offdelay.txt`,
+`name.txt`, `drive.txt`, `maxfps.txt`, `offdelay.txt`,
 `wifichannel.txt` and `buttons.txt` are read at each Connect. A value the code does not take (outside its range, or a
 name with other characters) counts as no file on the CIC; the installer copies it anyway. `dark.txt` ([Dark
 mode](#dark-mode)) is set on the CIC only; the installer never touches it.
@@ -250,10 +249,24 @@ records both language numbers and every request, answer and page update.
 
 **Apple CarPlay > Phones** lists the phones paired for wireless CarPlay, in the order they are called: the main phone (if one is chosen), then the one used last, then the rest. Press a phone to connect it now, make it the main phone or remove it; "Add a phone" calls nobody until a new one has paired. A phone that is removed must also forget the car before it can pair again. The list is `/mnt/hbdebug/cpl/state/bt_bonds.txt`. By cable the phone that is plugged in is used.
 
+## Next to an Android Auto plugin
+
+What the user sees is in the [main README](../README.md#android-auto-and-carplay-together). CarPlay only looks at the other
+plugin's files (`CPL_AA_*` in `src/cic/cpl_paths.h`) and changes none of them:
+
+- `/dev/shmem/aap.runtime` is there once Android Auto has run since the CIC started. Its button hooks then stay in HmiMain
+  until a restart, so Connect opens the **Restart** page, and Auto-open does not start CarPlay.
+- When that file appears during a CarPlay session, CarPlay closes itself and opens the same page.
+- **Restart now** leaves `start.once` (connect by itself once, also with Auto-open off) or, for Android Auto, `skip.once`
+  (no Auto-open) in `/mnt/hbdebug/cpl`. The next start reads and removes it.
+- With `aawifi`, `aawifi.on` and `/dev/shmem/aap.loaded` there, the Wi-Fi dongle is Android Auto's: a wireless Connect ends
+  with "Turn off Wireless in Android Auto".
+- At the end of a session `auxsrc aux1` puts the AUX input back, when Android Auto is installed.
+
 ## Troubleshooting
 
 - **No call or Siri audio (voice connection refused):** open an issue with `CPLINSTALL.TXT` from the stick.
-- **No CarPlay navigation prompts on an Asian CIC:** turn on **ASN nav prompts** in the install menu's **Config**, or put
+- **No CarPlay navigation prompts on an Asian CIC:** put
   an empty file `apnnav.on` in `CPLSET/` on the stick before installing, then restart the CIC. This is experimental and off
   by default. It changes the CIC's navigation program in RAM only, so turning it off and restarting undoes it.
 
