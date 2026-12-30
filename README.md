@@ -42,6 +42,7 @@ branch `milestone` as of 30 December 2026 (commit `11a51cf`), which is newer tha
 - The Wi-Fi channel of the wireless dongle can be set to 36 or 149, for iPhones that do not see channel 36.
 - Support for the Rolls-Royce HmiMain `CIC_L5 B1107-501-1123B`.
 - The install menu shows whether `SVS` and `MIC_OVER_MOST` are coded right (source only, see the table above).
+- The install menu offers CarPlay only, and leaves other plugins on the CIC alone.
 
 **Security and tests**
 

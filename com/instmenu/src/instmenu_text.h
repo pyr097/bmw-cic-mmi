@@ -38,15 +38,10 @@
 #define T_CODING_NOT_READ "not read"
 /* after MIC_OVER_MOST not aktiv: that is right only with the mic wired to the CIC */
 #define T_CODING_MIC_CHECK "(OK if mic wired to CIC)"
-#define T_INSTALL_BOTH "Install both"
-#define T_UPDATE_BOTH "Update both" /* both plugins are on the CIC */
 #define T_INSTALL_CPL "Install CarPlay"
 #define T_UPDATE_CPL "Update CarPlay"
-#define T_INSTALL_AA "Install Android Auto"
-#define T_UPDATE_AA "Update Android Auto"
 #define T_UNINSTALL_CPL "Uninstall CarPlay" /* also the title of its question  \
                                              */
-#define T_UNINSTALL_AA "Uninstall Android Auto"
 #define T_CONFIG "Config"
 #define T_CLOSE "Close"
 

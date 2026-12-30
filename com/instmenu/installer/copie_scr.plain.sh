@@ -1,19 +1,17 @@
 #!/bin/ksh
-# Install menu for the BMW CIC HIGH (encoded as the stick's copie_scr.sh): one stick carrying CarPlay and Android Auto.
-# The driver chooses on the CIC's screen, with the iDrive knob, what to install or uninstall (INSTMENU/instmenu).
+# Install menu for the BMW CIC HIGH (encoded as the stick's copie_scr.sh): a stick carrying CarPlay, and only that.
+# The driver chooses on the CIC's screen, with the iDrive knob, what to do (INSTMENU/instmenu). Another plugin on the
+# CIC (Android Auto, for example) is not offered, looked at or changed, whatever else is on the stick.
 #
-#  1. Starts the menu and waits for the choice (/tmp/inst_choice): both, cpl, aa, uncpl, unaa, cancel, or none
-#     (no menu). For each plugin found on the CIC the menu says Update and offers Uninstall.
-#     Meanwhile the plugins' logs go from the CIC to the stick (the menu shows it bottom right): CarPlay's into
-#     CPLOGS/<n>/ as its installer collects them, Android Auto's into AALOGS/ as its installer does. The menu's
-#     Config submenu has CarPlay's switch toggles and Extract FS0 (no restart); Close after a toggle can ask for a
-#     restart (/tmp/inst_reboot).
-#  2. CarPlay first: INSTMENU/cpl.sh, the CarPlay stick's own installer, its reboot deferred to here.
-#     Then Android Auto: INSTMENU/aa.sh, the Android Auto stick's own installer as it is. It reboots the CIC when
-#     it changed something. A plugin that stops on an error stops the rest.
-#     Uninstall (uncpl, unaa): INSTMENU/uninstall.sh removes that plugin only.
-#  3. Reboots once if something changed and Android Auto's installer did not reboot.
-# Its report: INSTALL.TXT. The menu's: INSTMENU.TXT. Each plugin's own: CPLINSTALL.TXT, AAINSTALL.TXT.
+#  1. Starts the menu and waits for the choice (/tmp/inst_choice): cpl, uncpl, cancel, or none (no menu). With CarPlay
+#     on the CIC already the menu says Update and offers Uninstall. Meanwhile CarPlay's logs go from the CIC to the
+#     stick (the menu shows it bottom right), into CPLOGS/<n>/ as its installer collects them. The menu's Config submenu
+#     has CarPlay's switch toggles and Extract FS0 (no restart); Close after a toggle can ask for a restart
+#     (/tmp/inst_reboot).
+#  2. INSTMENU/cpl.sh, the CarPlay stick's own installer, its reboot deferred to here.
+#     Uninstall (uncpl): INSTMENU/uninstall.sh.
+#  3. Reboots once if something changed.
+# Its report: INSTALL.TXT. The menu's: INSTMENU.TXT. CarPlay's own: CPLINSTALL.TXT.
 PATH=/bin:/usr/bin:/sbin:/usr/sbin:/opt/bin:/mnt/EFS_RO/opt/bin:/mnt/EFS_RO/bin:/proc/boot
 export PATH
 umask 022
@@ -53,18 +51,6 @@ flush() {
 
 HAVE=
 [ -f "$DIR/cpl.sh" ] && [ -d "$USB/CPL" ] && HAVE="$HAVE cpl"
-# Android Auto's own installer (aa.sh, as it is) takes its payload from /fs/usb0: offered only when /fs/usb0 is this
-# stick. /fs/usb0 is the media side's (mme-update) link to a stick's mount, so it names the same folder as $1 (-ef: same
-# device and inode) on a CIC that makes the link, and another stick's or none on one that does not.
-if [ -f "$DIR/aa.sh" ] && [ -d "$USB/AAP" ]; then
-    if [ /fs/usb0 -ef "$USB" ]; then
-        HAVE="$HAVE aa"
-    elif [ -d /fs/usb0 ]; then
-        echo "AA_NOT_OFFERED (/fs/usb0 is another stick; its installer takes /fs/usb0)"
-    else
-        echo "AA_NOT_OFFERED (no /fs/usb0; its installer takes /fs/usb0)"
-    fi
-fi
 echo "ON_STICK$HAVE"
 [ -n "$HAVE" ] || {
     echo NOTHING_ON_STICK
@@ -85,11 +71,10 @@ installed() { # installed FLASH_FILE HDD_DIR
 ONCIC=
 if [ -f "$DIR/uninstall.sh" ]; then
     installed CPL/CPPlugin.so /mnt/hbdebug/cpl && ONCIC="$ONCIC has-cpl"
-    installed AAP/AAPlugin.so /mnt/hbdebug/aap && ONCIC="$ONCIC has-aa"
 fi
 echo "ON_CIC$ONCIC"
 # Files of an earlier run (a stale "100" would end the progress screen early).
-rm -f "$CHOICE" "$PR" "$RB" "$LS" /tmp/cpl_progress /tmp/aap_progress /tmp/uninst_progress
+rm -f "$CHOICE" "$PR" "$RB" "$LS" /tmp/cpl_progress /tmp/uninst_progress
 cp "$DIR/instmenu" "$M" && chmod 755 "$M" || {
     echo NO_MENU
     flush
@@ -142,19 +127,6 @@ logs_copy() {
             done
         fi
     fi
-    if [ -d /mnt/hbdebug/aap/logs ]; then
-        mkdir -p "$USB/AALOGS"
-        for F in /mnt/hbdebug/aap/logs/*; do
-            [ -f "$F" ] || continue
-            if cp "$F" "$USB/AALOGS/${F##*/}" && rm -f "$F"; then
-                N=$((N + 1))
-                echo "LOG_COPIED aap/${F##*/}"
-            else
-                echo "LOG_COPY_FAILED aap/${F##*/}"
-                BAD=1
-            fi
-        done
-    fi
     flush
     if [ "$BAD" = 0 ]; then echo "DONE $N" >"$LS"; else echo "ERR $N" >"$LS"; fi
     echo "LOGS_DONE files $N, errors $BAD"
@@ -183,7 +155,7 @@ do_reboot() {
     if [ -x /tmp/cpl_dspload ]; then
         RBIN=/tmp/cpl_dspload
     else
-        for H in "$USB/CPL/dspload" "$USB/AAP/dspload" /mnt/hbdebug/cpl/dspload; do
+        for H in "$USB/CPL/dspload" /mnt/hbdebug/cpl/dspload; do
             [ -f "$H" ] || continue
             if cp "$H" /tmp/inst_dspload && chmod 755 /tmp/inst_dspload && /tmp/inst_dspload verify /tmp/inst_dspload "$H"; then
                 RBIN=/tmp/inst_dspload
@@ -204,7 +176,7 @@ do_reboot() {
 }
 
 case "$C" in
-both | cpl | aa | uncpl | unaa) ;;
+cpl | uncpl) ;;
 *)
     echo NOTHING_INSTALLED
     menu_end
@@ -219,11 +191,9 @@ esac
 echo "0 FINISHING THE LOG COPY" >"$PR"
 wait "$LP" # the (un)installers must not move the logs while they are being copied
 FAILED=0
-LO=0
 WHAT=INSTALLED
 UN=
 [ "$C" = uncpl ] && UN=cpl && T=CARPLAY
-[ "$C" = unaa ] && UN=aa && T="ANDROID AUTO"
 if [ -n "$UN" ]; then
     WHAT=UNINSTALLED
     echo "SEG 0 100 /tmp/uninst_progress $T" >"$PR"
@@ -232,22 +202,11 @@ if [ -n "$UN" ]; then
     echo "UNINSTALL_EXIT $UN $RC"
     [ "$RC" = 0 ] || FAILED=1
 fi
-if [ -z "$UN" ] && [ "$C" != aa ]; then
-    HI=100
-    [ "$C" = both ] && HI=50
-    echo "SEG 0 $HI /tmp/cpl_progress CARPLAY" >"$PR"
+if [ -z "$UN" ]; then
+    echo "SEG 0 100 /tmp/cpl_progress CARPLAY" >"$PR"
     CPL_PROGRESS=/tmp/cpl_progress CPL_DEFER_REBOOT="$RB" CPL_SKIP_LOGS=1 ksh "$DIR/cpl.sh"
     RC=$?
     echo "CARPLAY_EXIT $RC"
-    [ "$RC" = 0 ] || FAILED=1
-    LO=$HI
-fi
-if [ -z "$UN" ] && [ "$FAILED" = 0 ] && [ "$C" != cpl ]; then
-    echo "SEG $LO 100 /tmp/aap_progress ANDROID AUTO" >"$PR"
-    flush
-    ksh "$DIR/aa.sh"
-    RC=$?
-    echo "ANDROID_AUTO_EXIT $RC"
     [ "$RC" = 0 ] || FAILED=1
 fi
 flush

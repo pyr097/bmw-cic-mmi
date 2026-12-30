@@ -1,7 +1,7 @@
-# instmenu: one stick for CarPlay and Android Auto
+# instmenu: an on-screen install menu for CarPlay
 
-An install stick that carries both plugins. When it is plugged into the running CIC, a menu comes up on the screen:
-turn the iDrive knob to choose **Install both**, **Install CarPlay**, **Install Android Auto**, **Config** or
+An install stick with a menu. When it is plugged into the running CIC, the menu comes up on the screen:
+turn the iDrive knob to choose **Install CarPlay**, **Config** or
 **Close**, and press to confirm. A progress bar follows each plugin's install, then the CIC restarts once.
 
 Under the title the menu shows the stick's version and **CIC Supported** when the CIC's own `codingtool` reads
@@ -34,8 +34,8 @@ A supported build before B1107 (B0909, B1003, B1009, B1103: the older USB host d
 **Update Recommended** in place of **CIC Supported**: the whole menu is offered, and updating the CIC's software to a
 B1107 or later build is recommended. A coding text stays as it is.
 
-A plugin already on the CIC (its `.so` in the flash's `Plugins/` folder; files left on the hard disk alone do not count)
-has **Update CarPlay** or **Update Android Auto** instead (its installer replaces only the files that differ; **Update both** when both are there), and **Uninstall CarPlay** or **Uninstall Android Auto**.
+CarPlay already on the CIC (its `.so` in the flash's `Plugins/` folder; files left on the hard disk alone do not count)
+has **Update CarPlay** instead (its installer replaces only the files that differ), and **Uninstall CarPlay**. Other plugins on the CIC are not offered, looked at or changed.
 Uninstall asks once more, then removes that plugin (flash and hard disk, with its settings and pairing) and restarts
 the CIC; the other plugin stays. Logs not yet on the stick are saved to `UNINSTALL/` first.
 
@@ -82,11 +82,9 @@ Copy the install stick's files to the root of a FAT32 stick. Plug it into the gl
 fully started.
 
 The scripts use the stick the CIC ran them from (the folder its script launcher passes them), so another stick
-plugged in at the same time is not touched. On a CIC that never links the stick to `/fs/usb0` (it is then only under
-`/mnt/umass*`), or where `/fs/usb0` is another stick, the menu offers CarPlay only: Android Auto's installer looks for
-its files in fixed paths. `INSTALL.TXT` then says `AA_NOT_OFFERED`.
+plugged in at the same time is not touched.
 
-Reports on the stick: `INSTALL.TXT` (the menu's launcher and uninstall), `INSTMENU.TXT` (the menu), `CPLINSTALL.TXT` and
-`AAINSTALL.TXT` (each plugin's installer).
+Reports on the stick: `INSTALL.TXT` (the menu's launcher and uninstall), `INSTMENU.TXT` (the menu), `CPLINSTALL.TXT`
+(CarPlay's installer).
 
 Licence: PolyForm Noncommercial 1.0.0 (`LICENSE.md`, `NOTICE.md`).

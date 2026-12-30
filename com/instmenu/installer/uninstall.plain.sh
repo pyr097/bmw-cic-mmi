@@ -1,11 +1,11 @@
 #!/bin/ksh
-# Uninstalls one plugin from the CIC for the install menu (INSTMENU/uninstall.sh cpl|aa, run by the menu's launcher).
+# Uninstalls CarPlay from the CIC for the install menu (INSTMENU/uninstall.sh cpl, run by the menu's launcher).
 #
-#   flash /mnt/EFS_RO/Hmi/data/ro/Plugins/<CPL|AAP>
-#   alt   /mnt/hbuser/*/ro/Plugins/<CPL|AAP> (if present)
-#   HDD   /mnt/hbdebug/<cpl|aap>   (programs, settings, keys, pairing state)
-# The other plugin's files are never touched. The flash goes first: if the plugin cannot be removed there, the HDD
-# files it needs stay. Logs the launcher has not moved yet are copied to UNINSTALL/<cpl|aa>/ on the stick.
+#   flash /mnt/EFS_RO/Hmi/data/ro/Plugins/CPL
+#   alt   /mnt/hbuser/*/ro/Plugins/CPL (if present)
+#   HDD   /mnt/hbdebug/cpl   (programs, settings, keys, pairing state)
+# Other plugins' files are never touched. The flash goes first: if CarPlay cannot be removed there, the HDD files it
+# needs stay. Logs the launcher has not moved yet are copied to UNINSTALL/cpl/ on the stick.
 #
 # UN_PROGRESS  a file: each step writes "<pct> <text>" (or "ERR <text>") to it for the menu's progress bar.
 # UN_REBOOT    a file: created as soon as something was removed; the launcher then restarts the CIC.
@@ -16,9 +16,8 @@ USB=$INST_STICK
 FLASH=/mnt/EFS_RO
 case "$1" in
 cpl) NAME=CARPLAY SUB=CPL HDD=/mnt/hbdebug/cpl ;;
-aa) NAME="ANDROID AUTO" SUB=AAP HDD=/mnt/hbdebug/aap ;;
 *)
-    echo "UNINSTALL_USAGE cpl|aa"
+    echo "UNINSTALL_USAGE cpl"
     exit 2
     ;;
 esac

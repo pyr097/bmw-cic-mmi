@@ -1,7 +1,7 @@
 /* instmenu: the install stick's menu and progress screen for the CIC, run by the stick's
  * copie_scr.sh beside HmiMain. Nothing of it is installed.
  *
- *   instmenu [cpl] [aa] [has-cpl] [has-aa]
+ *   instmenu [cpl] [has-cpl]
  *                         the menu: "CIC MMI", under it the stick's version and whether the CIC
  *                         supports the plugins (codingtool reads REMOTE_HMI aktiv; read only; else
  *                         "Coding: REMOTE_HMI not aktiv" or "... not read", the whole menu still offered),
@@ -9,11 +9,9 @@
  *                         else the menu is only Extract FS0 and Close, under "CIC Unsupported"); under
  *                         that SVS and MIC_OVER_MOST as codingtool reads them, each marked right or not
  *                         (instmenu_cic.h im_coding),
- *                         then Install both (when the stick carries both plugins; Update both
- *                         when both are installed), Install CarPlay, Install Android Auto (cpl,
- *                         aa: what the stick carries; Update ... for one that is installed),
- *                         Uninstall CarPlay, Uninstall Android Auto (has-cpl, has-aa: what is
- *                         installed on the CIC; each asks once more), Config, Close. Config:
+ *                         then Install CarPlay (cpl: the stick carries it; Update CarPlay when it is installed),
+ *                         Uninstall CarPlay (has-cpl: it is installed on the CIC; asks once more),
+ *                         Config, Close. No other plugin is offered. Config:
  *                         Auto-open and Drive side (LHD/RHD) toggles (CarPlay installed or on the
  *                         stick: before the first install only the stick's CPLSET/ is set),
  *                         Clear paired phones (CarPlay installed; asks once more, removes CarPlay's pairings
@@ -23,7 +21,7 @@
  *                         restarts the CIC) or Later. Every text on the screen but the bottom left line:
  *                         instmenu_text.h.
  *                         The choice goes to
- *                         /tmp/inst_choice ("both", "cpl", "aa", "uncpl", "unaa", "cancel", or
+ *                         /tmp/inst_choice ("cpl", "uncpl", "cancel", or
  *                         "none <code>" when there is no menu), then the progress of /tmp/inst_progress is shown until
  *                         it says it is done. Bottom right of the menus: the launcher's copy of the
  *                         plugins' logs to the stick (/tmp/inst_logs).
@@ -1301,22 +1299,18 @@ static int restart_menu_build(item *it, screen *s) {
 }
 
 /* Uninstall asks once more, Back first: it takes the plugin's settings and pairing with it. */
-static int uninstall_menu_build(const char *code, item *it, screen *s) {
-    int cpl = !strcmp(code, "ask-uncpl");
+static int uninstall_menu_build(item *it, screen *s) {
     it[0].label = T_BACK;      it[0].code = "back";
-    it[1].label = T_UNINSTALL; it[1].code = cpl ? "uncpl" : "unaa";
-    menu_screen(s, cpl ? T_UNINSTALL_CPL : T_UNINSTALL_AA, it, 2);
+    it[1].label = T_UNINSTALL; it[1].code = "uncpl";
+    menu_screen(s, T_UNINSTALL_CPL, it, 2);
     return 2;
 }
 
-/* cpl, aa: on the stick; inst_cpl, inst_aa: installed on the CIC. Returns the number of items. */
-static int main_menu_build(int cpl, int aa, int inst_cpl, int inst_aa, item *it) {
+/* cpl: on the stick; inst_cpl: installed on the CIC. Returns the number of items. */
+static int main_menu_build(int cpl, int inst_cpl, item *it) {
     int n = 0;
-    if (cpl && aa) { it[n].label = inst_cpl && inst_aa ? T_UPDATE_BOTH : T_INSTALL_BOTH; it[n++].code = "both"; }
     if (cpl) { it[n].label = inst_cpl ? T_UPDATE_CPL : T_INSTALL_CPL; it[n++].code = "cpl"; }
-    if (aa) { it[n].label = inst_aa ? T_UPDATE_AA : T_INSTALL_AA; it[n++].code = "aa"; }
     if (inst_cpl) { it[n].label = T_UNINSTALL_CPL; it[n++].code = "ask-uncpl"; }
-    if (inst_aa) { it[n].label = T_UNINSTALL_AA; it[n++].code = "ask-unaa"; }
     it[n].label = T_CONFIG; it[n++].code = "config";
     it[n].label = T_CLOSE; it[n++].code = "cancel";
     return n;
@@ -1342,7 +1336,7 @@ static void main_menu_screen(screen *s, const item *it, int n, int support, cons
     }
 }
 
-static int run(int has_cpl, int has_aa, int inst_cpl, int inst_aa) {
+static int run(int has_cpl, int inst_cpl) {
     item mainv[IM_MAX_ITEMS], cfgv[IM_MAX_ITEMS], askv[2], rsv[2];
     const item *items;
     int nmain = 0, ncfg = 0, n, pid, rc, i, done = 0, redraw, changed = 0, restart = 0, support, toggled;
@@ -1363,7 +1357,7 @@ static int run(int has_cpl, int has_aa, int inst_cpl, int inst_aa) {
 
     cic_env_init(&cenv);
 
-    nmain = main_menu_build(has_cpl, has_aa, inst_cpl, inst_aa, mainv);
+    nmain = main_menu_build(has_cpl, inst_cpl, mainv);
 
     memset(&k, 0, sizeof k);
     message(T_TITLE, T_LOADING, "", 0);
@@ -1514,7 +1508,7 @@ static int run(int has_cpl, int has_aa, int inst_cpl, int inst_aa) {
                 items = cfgv;
                 n = ncfg;
             } else if (!strncmp(code, "ask-", 4)) {
-                n = uninstall_menu_build(code, askv, &s);
+                n = uninstall_menu_build(askv, &s);
                 items = askv;
             } else if (!strcmp(code, "askpair")) {
                 n = pairing_menu_build(askv, &s);
@@ -1590,8 +1584,7 @@ static int run(int has_cpl, int has_aa, int inst_cpl, int inst_aa) {
                 }
                 done = strcmp(code, "cancel") ? 2 : 1;
                 if (!strncmp(code, "un", 2)) { doing = T_UNINSTALLING; failed = T_UNINSTALL_FAILED; }
-                else if ((!strcmp(code, "cpl") && inst_cpl) || (!strcmp(code, "aa") && inst_aa) ||
-                         (!strcmp(code, "both") && inst_cpl && inst_aa)) {
+                else if (!strcmp(code, "cpl") && inst_cpl) {
                     doing = T_UPDATING;
                     failed = T_UPDATE_FAILED;
                 }
@@ -1678,7 +1671,7 @@ static int run(int has_cpl, int has_aa, int inst_cpl, int inst_aa) {
 }
 
 int main(int argc, char **argv) {
-    int i, has_cpl = 0, has_aa = 0, inst_cpl = 0, inst_aa = 0, rc, prc;
+    int i, has_cpl = 0, inst_cpl = 0, rc, prc;
     struct sched_param sp;
     int stick = stick_paths();
     if (stick == 0) g_log = fopen(g_logf, "a");
@@ -1699,12 +1692,10 @@ int main(int argc, char **argv) {
     }
     for (i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "cpl")) has_cpl = 1;
-        else if (!strcmp(argv[i], "aa")) has_aa = 1;
         else if (!strcmp(argv[i], "has-cpl")) inst_cpl = 1;
-        else if (!strcmp(argv[i], "has-aa")) inst_aa = 1;
         else { say("ERROR unknown argument %s", argv[i]); write_choice("none instmenu.usage"); return 2; }
     }
-    if (!has_cpl && !has_aa) { say("ERROR nothing to offer"); write_choice("none instmenu.usage"); return 2; }
+    if (!has_cpl) { say("ERROR nothing to offer"); write_choice("none instmenu.usage"); return 2; }
     {
         char names[BG_LEN + 1];
         if (bg(names) != 0) { say("ERROR instmenu.screen.failed"); write_choice("none instmenu.screen.failed"); return 2; }
@@ -1724,7 +1715,7 @@ int main(int argc, char **argv) {
         stick_end();
         return 2;
     }
-    rc = run(has_cpl, has_aa, inst_cpl, inst_aa);
+    rc = run(has_cpl, inst_cpl);
     screen_close();
     say("exit %d", rc);
     stick_end();
