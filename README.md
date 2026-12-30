@@ -90,6 +90,11 @@ has its own entry under **Multimedia**. Only one can run at a time.
 
 Never put both zips on one stick: they use the same file names, so one would overwrite the other. The order does not matter.
 
+**Remove one of them**
+
+Each uninstaller removes only its own plugin, so the other one stays on the CIC. Installing the other one again afterwards is
+**recommended, but not required**.
+
 **Switch between them**
 
 | You used | You want | Do this |

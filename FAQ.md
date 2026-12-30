@@ -119,6 +119,8 @@ The music is turned down to the car's navigation prompt volume. Turn the volume 
 Yes, one at a time: see [Android Auto and CarPlay together](README.md#android-auto-and-carplay-together). This fork installs
 CarPlay only and leaves an Android Auto plugin on the CIC alone.
 
+If you remove one, the other stays. Installing it again afterwards is recommended, but not required.
+
 ### What do I put in an issue?
 
 - Car, year, HmiMain build (from `INSTMENU.TXT`), DSP image (the `IMAGE` line in `CPLINSTALL.TXT`), and the release
