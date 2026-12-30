@@ -93,8 +93,9 @@ If your HmiMain or DSP image is not listed:
 ## Wireless
 
 Wireless CarPlay needs a USB Wi-Fi + Bluetooth dongle with the Realtek **RTL8821CU** chip. Tested: TP-Link Archer
-T2UB Nano. Other RTL8821CU Wi-Fi + Bluetooth dongles should work but are untested. Dongles with other Realtek chips
-(RTL8811CU, RTL8812BU, RTL8188 and so on) are not supported.
+T2UB Nano. Other RTL8821CU Wi-Fi + Bluetooth dongles are mostly untested, and only recognised with one of Realtek's
+own USB IDs (`0bda:c820` and a few more, see `is_rtl8821cu()` in `src/cic/usb_rtl8821cu_qnx.c`). Dongles with other
+Realtek chips (RTL8811CU, RTL8812BU, RTL8188 and so on) are not supported.
 
 The dongle's Wi-Fi is on channel 36 (5 GHz). Some phones do not see that channel (seen so far with an iPhone in
 Indonesia): it pairs over Bluetooth, then stays at "Connecting", and the dongle's Wi-Fi is not in the iPhone's list
@@ -117,6 +118,9 @@ The scroll wheel as the iDrive knob: `mfl_wheel=knob`, `mfl_wheel_press=select`,
 MODE as the track keys: `mfl_mode=next`, `mfl_mode_hold=prev`. While CarPlay takes MODE (with `next` or `prev`: while CarPlay audio is the source) it does not switch the source, and each press sends one action: `mfl_mode` when it is let go, or `mfl_mode_hold` after 0.7 s. On any other source MODE works as before.
 
 If `CHmiApplicationManager` cannot be resolved at runtime, `menu` and any `cic_home` binding stay stock CIC so you cannot be stranded without a CIC Main Menu button.
+
+While a call rings, `mfl_tel` or `mfl_voice` set to `call` or `call_only` accepts it with a short press and declines it
+when held for 1.5 s. On the iDrive keys (`menu` to `nav`) both actions only accept it.
 
 ## Dark mode
 

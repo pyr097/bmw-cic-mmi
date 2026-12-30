@@ -60,10 +60,14 @@ port goes to the Combox and the CIC never sees the stick.
 
 ### What if my HmiMain build or DSP image is not supported?
 
-The installer stops with `DSP_PATCH_FAILED_UNKNOWN_DSP_IMAGE`, or Connect shows "Unsupported Version".
+The installer stops with `DSP_IMAGE_UNKNOWN`, or Connect shows "Unsupported Version".
 Dump and extract `HmiMain` and `dvd_dm642.bin` as described in
 [`cpl/README.md`](cpl/README.md#supported-hmimain-builds), and open an issue with them. Never upload `fs0.img`: it holds
 your VIN and other private data. Search the open issues first, because your build may already have been reported.
+
+If the install menu says **CIC Update Required** (the 2008 builds 0831B, 0835C and 0846A), the build cannot load plugins
+at all: update the CIC's software first, no issue needed. **Update Recommended** is only advice: CarPlay works there, but
+a USB hang can need a CIC restart.
 
 ### Why does the stick do nothing?
 
@@ -86,9 +90,12 @@ not open an issue asking for them. Please see the
 [Spoolstreet thread](https://spoolstreet.com/threads/apple-carplay-running-on-cic-native.11739/) for more information
 on obtaining them.
 
+Connect shows "Invalid Certificate" when they are missing or do not belong together. They go in `MFI/` on the stick.
+
 ### Which Wi-Fi adapter do I need for wireless?
 
-One with the Realtek **RTL8821CU** chip, such as the TP-Link Archer T2UB Nano. Other chips, including newer Wi-Fi 6
+One with the Realtek **RTL8821CU** chip, such as the TP-Link Archer T2UB Nano. Other RTL8821CU adapters are only
+recognised with certain USB IDs, see [`cpl/README.md`](cpl/README.md#wireless). Other chips, including newer Wi-Fi 6
 ones such as the RTL8851BU in the TP-Link Archer TX10UB Nano, do not work: Connect shows "Wi-Fi dongle failed".
 
 ### Why does wireless stay at "Connecting" after pairing?
