@@ -16,6 +16,9 @@ Current version: see the [latest release](https://github.com/pyr097/bmw-cic-mmi/
 > [!IMPORTANT]
 > **Before opening an issue, read the [FAQ](FAQ.md).** Report problems with this fork here, not to the original project.
 
+> [!TIP]
+> **Recommended way to install:** [BMW CIC USB Suite](https://github.com/pyr097/bmw-cic-usb-suite), a Windows app that makes the USB stick for you. [How](#recommended-bmw-cic-usb-suite)
+
 **Also using Android Auto?** Both fit on the same CIC: [how to use both](#android-auto-and-carplay-together).
 
 **More for the same screen:** live engine data, fault codes and xDrive control, in [more plugins for your CIC](#more-plugins-for-your-cic).
@@ -128,11 +131,29 @@ CFW and its plugins need a stick of their own: do not mix them with the files of
 
 ## Install
 
+The CIC must be [supported](#compatibility) and [coded](#required-cic-coding).
+
+### Recommended: BMW CIC USB Suite
+
+[BMW CIC USB Suite](https://github.com/pyr097/bmw-cic-usb-suite) is a free app for Windows 10 and 11 that makes the stick for you, always with the latest
+version. Nothing to extract, and nothing to install on the PC.
+
+[![USB Suite: CarPlay](https://raw.githubusercontent.com/pyr097/bmw-cic-usb-suite/main/docs/images/carplay.png)](https://github.com/pyr097/bmw-cic-usb-suite)
+
+1. **[Download BMW-CIC-USB-Suite.exe](https://github.com/pyr097/bmw-cic-usb-suite/releases/latest/download/BMW-CIC-USB-Suite.exe)** and open it. If Windows says it protected your PC, press
+   **More info > Run anyway**: the app is not signed.
+2. Choose **CarPlay**.
+3. Insert a USB stick, tick the red box and press **Erase and make stick**. **Everything on the stick is erased.**
+4. With the CIC fully started, plug in the stick and wait until the CIC restarts by itself. Then unplug it, plug in your iPhone, open
+   **Multimedia → Apple CarPlay** and select **Connect**.
+
+To remove it, make a stick in the **Uninstall** tab of the app.
+
+### By hand, with the ZIP
+
 **Download the zips from the [releases page](https://github.com/pyr097/bmw-cic-mmi/releases)**, or
 [build them yourself](cpl/README.md#building-the-stick). Do not use the green **Code → Download ZIP** button: that is the
 source code.
-
-The CIC must be [supported](#compatibility) and [coded](#required-cic-coding).
 
 1. Extract `cic_cpl-<version>.zip` to the root of an empty FAT32 USB stick.
 2. Start the car and wait until the CIC has **fully started**.
@@ -228,6 +249,8 @@ After a plain clone, run `git submodule update --init --recursive`. Then follow
 [Settings on the stick](cpl/README.md#settings-on-the-stick-cplset) · [Troubleshooting](cpl/README.md#troubleshooting) ·
 [Contributing](CONTRIBUTING.md)
 
+<a id="credits"></a>
+
 ## More credits
 
 **Contributors to the original project**, whose work is in here too: SwissTemp, Denis Serdtsev (as4), Szymon Orzeł
@@ -240,6 +263,8 @@ Tomasz Nguyen.
 [Mbed TLS](https://github.com/Mbed-TLS/mbedtls), [lwIP](https://savannah.nongnu.org/projects/lwip/),
 [Monocypher](https://monocypher.org/), [FAAD2](https://github.com/FreewareAdvancedAudio/faad2),
 [FFmpeg](https://ffmpeg.org/), [Opus](https://opus-codec.org/) and the Linux rtw88 driver and firmware by Realtek.
+
+<a id="licences"></a>
 
 ## License
 

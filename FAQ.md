@@ -77,7 +77,7 @@ once the CIC has fully started.
 
 ### How do I update to a new release?
 
-Put the new release on an empty stick and plug it in as the first time. You do not have to remove the old version. The
+Make a new stick with [USB Suite](https://github.com/pyr097/bmw-cic-usb-suite), or put the new release on an empty stick yourself, and plug it in as the first time. You do not have to remove the old version. The
 installer replaces only what changed, and keeps your settings and paired phones. A setting you changed in `CPLSET/` on the
 old stick has to be changed on the new one too. Auto-open follows the stick: with `CPLSET/autostart.off` there, as the stick
 comes, it is off after an update.
