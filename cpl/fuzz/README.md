@@ -46,6 +46,5 @@ also prints the session's log.
 | `fz_rfcomm` | `bt_rfcomm.c` | RFCOMM frames |
 | `fz_sdp` | `bt_sdp.c` | SDP requests from any device in range, and the phone's replies |
 
-Until #113 is merged, `fz_h264` finds the signed overflow in `scaling_list` (`dsp_h264.c`) within seconds, and
-`fz_session` and `fz_mirror` find, after a while, a floating point value that `ap_pl_get_uint` (`ap_bplist.c`)
-converts out of range. The runs so far and what they found are in #136.
+The first runs found a signed overflow in `scaling_list` (`dsp_h264.c`) and a floating point value that `ap_pl_get_uint`
+(`ap_bplist.c`) converted out of range. Both are fixed here.

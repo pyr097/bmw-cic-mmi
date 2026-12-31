@@ -17,6 +17,7 @@ submodules), the c64avc decoder from `com/c64avc/` and the RTL8821CU firmware fr
 - **QNX Momentics 6.3.0 SP3**, its SH4 GNU tools (`ntosh-gcc-3.3.5` ...): `QNX_HOST` / `QNX_TARGET` point at it.
 - **TI C6000 code generation tools 7.4.24** (the last release for the plain C64x): `TI_CGT` points at it.
 - Python 3.10+, and Pillow for `cpl/tools/make_oem_icon.py`.
+- **Your own MFi certificate and key** (`certificate.p7b` and `identity.pk8`): `MFI_DIR` points at their folder.
 
 ## Building the stick
 
@@ -283,5 +284,5 @@ Noncommercial 1.0.0, `src/dsp/LICENSE.md`). The third-party components are in `.
 
 - [DiPlay](https://github.com/shihabal3amri/DiPlay) (GPL-3.0): CarPlay for BYD Android head units. The AirPlay
   pairing (`src/airplay/ap_pairing.c`, `ap_crypto.c`), the timing channel (`ap_ntp.c`), the audio streams
-  (`ap_audio.c`), the receiver identity (`ap_identity.c`) and the local MFi authentication (`src/mfi/mfi_local.c`)
+  (`ap_audio.c`), the receiver identity (`ap_identity.c`) and the local authentication
   follow its implementation.

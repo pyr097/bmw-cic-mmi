@@ -136,4 +136,4 @@ If you remove one, the other stays. Installing it again afterwards is recommende
   problem. Logging is on unless you turned it off in Settings or removed `CPLSET/logs.on` before installing.
 - If the progress screen did not appear: `CPLSPLASH.TXT` too.
 
-Do not attach `fs0.img` or your `MFI/` files.
+Do not attach `fs0.img`, private keys or certificates.

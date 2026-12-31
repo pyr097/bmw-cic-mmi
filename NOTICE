@@ -243,6 +243,5 @@ under the GNU General Public License v3.0 (LGPL-2.1 section 3).
 
 Not included and not covered
 ----------------------------
-BMW CIC firmware (HmiMain, stock DSP image, system libraries) and any Apple
-MFi certificate or private key (MFI/certificate.p7b, MFI/identity.pk8) are not
-included in this distribution and are not covered by these licenses.
+BMW CIC firmware (HmiMain, stock DSP image, system libraries) is not included in
+this distribution and is not covered by these licenses.

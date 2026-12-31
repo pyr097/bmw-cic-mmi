@@ -21,7 +21,7 @@ own video DSP (TI DM642) for decoding, the car's audio path and the iDrive contr
 | Leave / return to AA (MENU, Back, AA exit icon) | ✅ |
 | Phone calls | via the car's Bluetooth (HFP), as usual |
 | Microphone / Assistant / voice search | ❌ not implemented |
-| Full screen 1280x480 | ❌ DSP limit (see [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)) |
+| Full screen 1280x480 | ❌ DSP limit (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
 
 Known issues: occasional short audio cuts or video freezes when the DSP is at 100%
 (maps with a lot of movement), and about 0.5 s of latency.
@@ -179,7 +179,7 @@ patches/                      our patch to mbed TLS (applied to a copy at build 
 third_party/mbedtls           mbed TLS 3.6.7 (git submodule)
 tools/encdec_sh.py            copie_scr.sh encoding expected by the CIC
 tools/hmi_profile.py          finds the plugin's addresses in another HmiMain build
-docs/ARQUITECTURA.md          how it works inside (Spanish)
+docs/ARCHITECTURE.md          how it works inside
 ```
 
 ## Optional settings
