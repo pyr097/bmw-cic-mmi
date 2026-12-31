@@ -16,6 +16,8 @@ What pyr097 and Claude added:
 
 Everyone else whose work is in here is in the [credits](#credits).
 
+**More for the same screen:** live engine data, fault codes and xDrive control, in [more plugins for your CIC](#more-plugins-for-your-cic).
+
 > [!WARNING]
 > **Use at your own risk.** Keep a stick with `cic_cpl-recovery.zip`, which removes CarPlay, at hand.
 
@@ -72,6 +74,29 @@ release 2026.12.19 (30 December 2026), and adds:
 - Corrected Russian texts, more FAQ answers, and a README for CarPlay only.
 
 [`CHANGELOG.md`](CHANGELOG.md) has the full list, and what was left out and why.
+
+## More plugins for your CIC
+
+Your CIC can do more than CarPlay. These plugins run on the original screen too, with the iDrive controller, and need no phone.
+They are my versions of the originals by [josemalm32](https://github.com/josemalm32):
+
+| [Live Monitor](https://github.com/pyr097/cic-live-monitor): live engine data | [Live Monitor](https://github.com/pyr097/cic-live-monitor): fault codes |
+| --- | --- |
+| [![Live Monitor: power and torque gauges](https://raw.githubusercontent.com/pyr097/cic-live-monitor/main/docs/images/drive-gauges.png)](https://github.com/pyr097/cic-live-monitor) | [![Live Monitor: fault codes of the engine](https://raw.githubusercontent.com/pyr097/cic-live-monitor/main/docs/images/faults-list.png)](https://github.com/pyr097/cic-live-monitor#fault-codes) |
+| **[Live Monitor](https://github.com/pyr097/cic-live-monitor): particulate filter** | **[xDrive](https://github.com/pyr097/cic-xdrive): switch it off and on** |
+| [![Live Monitor: particulate filter](https://raw.githubusercontent.com/pyr097/cic-live-monitor/main/docs/images/dpf.png)](https://github.com/pyr097/cic-live-monitor#dpf-history) | [![xDrive: main page](https://raw.githubusercontent.com/pyr097/cic-xdrive/main/docs/images/main.png)](https://github.com/pyr097/cic-xdrive) |
+
+- **[Live Monitor](https://github.com/pyr097/cic-live-monitor)** shows power, torque, boost, temperatures and the particulate filter live, warns you with pop-ups,
+  and reads and clears the fault codes of the car. You can also [design your own screens](https://pyr097.github.io/cic-live-monitor/editor.html).
+- **[xDrive](https://github.com/pyr097/cic-xdrive)** switches xDrive off and on, watches the transfer case and clears DSC faults. Read its warnings first: it
+  changes a safety system, not every car can be switched, and the switching has not yet been confirmed on a car.
+- **[CFW](https://github.com/pyr097/cic-plugin-framework)** is what both run on. It adds an app manager to **Settings** on the CIC. Install it first, or
+  put it on the same stick with them.
+
+CFW and its plugins need a stick of their own: do not mix them with the files of CarPlay.
+**[USB Suite](https://github.com/pyr097/bmw-cic-usb-suite)**, a Windows app, makes the stick for any of these projects, always with the latest versions.
+
+*Pictures rendered on a PC.*
 
 ## Install
 
