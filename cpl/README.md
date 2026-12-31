@@ -118,6 +118,10 @@ Nano and T600UB Nano. Other RTL8821CU Wi-Fi + Bluetooth dongles are mostly untes
 Realtek's own USB IDs (`0bda:c820` and a few more, see `is_rtl8821cu()` in `src/cic/usb_rtl8821cu_qnx.c`). Dongles with
 other Realtek chips (RTL8811CU, RTL8812BU, RTL8188 and so on) are not supported.
 
+Pair an iPhone under **Apple CarPlay → Phones → Add a phone**. The CIC then shows the code to compare with the iPhone's:
+
+![Bluetooth pairing page: does the iPhone show the code below? Code: 123 456. Yes, pair or No](../docs/images/pairing.png)
+
 The dongle's Wi-Fi is on channel 36 (5 GHz). Some phones do not see that channel (seen so far with an iPhone in
 Indonesia): it pairs over Bluetooth, then stays at "Connecting", and the dongle's Wi-Fi is not in the iPhone's list
 while the CIC connects. Then put a file `wifichannel.txt` with `149` in `CPLSET/` on the stick and install again (`36`

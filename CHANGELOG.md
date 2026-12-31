@@ -14,6 +14,7 @@ From [frvnzz](https://github.com/frvnzz/bmw-cic-mmi):
 ### Changed
 
 - FAQ: reset the iPhone's network settings when wired CarPlay never starts and the cable is fine (frvnzz, `d0ec128`).
+- README: pictures of the CarPlay pages and of the installer, in the same style as the Android Auto project's.
 - READMEs, FAQ and issue forms describe this fork as it is: no on-screen install menu, who makes this version, and how CarPlay works next to Android Auto.
 
 ## 2026.12.30.2

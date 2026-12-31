@@ -25,6 +25,11 @@ purpose; selling them, selling devices or installation services that include
 them, or any other commercial use requires prior written permission from
 josemalm32.
 
+The same terms cover cpl/tools/render_pages.py and the README pictures it draws
+(docs/images/): the script is based on tools/dev/render_pages.py of
+https://github.com/pyr097/bmw-cic-androidauto, a fork of AAPlugin. The script is
+not on the stick.
+
 2. mbed TLS 3.6.7
 -----------------
 Statically linked into CPL/libcicplay.so.

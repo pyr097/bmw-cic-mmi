@@ -16,6 +16,18 @@ What pyr097 and Claude added:
 
 Everyone else whose work is in here is in the [credits](#credits).
 
+The plugin adds its pages to the CIC's own menu. Open **CD/Multimedia → Apple CarPlay**:
+
+![CD/Multimedia menu with the Apple CarPlay entry selected](docs/images/menu.png)
+
+| Apple CarPlay page | Phones |
+| --- | --- |
+| ![Apple CarPlay page: Connect, Disconnect, Phones, Settings and the status line](docs/images/main.png) | ![Phones page: Add a phone, and the paired iPhones](docs/images/phones.png) |
+| **Settings** | **Dark mode** |
+| ![Settings page: Logging, Auto-open, CIC messages and Dark mode](docs/images/settings.png) | ![Dark mode page: Never, With lights on, At night, Always](docs/images/dark-mode.png) |
+
+Drawings, not photos. The look differs a little between CIC versions.
+
 **More for the same screen:** live engine data, fault codes and xDrive control, in [more plugins for your CIC](#more-plugins-for-your-cic).
 
 > [!WARNING]
@@ -110,6 +122,10 @@ You need a **CIC HIGH** with the [coding below](#required-cic-coding). NBT, NBT 
 2. Start the car and wait until the CIC has **fully started**.
 3. Plug in the stick. The screen shows the progress. Do not switch the car off or pull the stick: the CIC restarts by itself
    when it is done.
+   | While it installs | When it is done |
+   | --- | --- |
+   | ![Installer screen: INSTALLING, COPYING FILES](docs/images/install.png) | ![Installer screen: INSTALLED, DONE - RESTARTING CIC](docs/images/installed.png) |
+
 4. Unplug the stick, plug in your iPhone, open **Multimedia → Apple CarPlay** and select **Connect**.
 
 The report is in `CPLINSTALL.TXT` on the stick. To update, install the new zip the same way.
@@ -140,6 +156,8 @@ Each uninstaller removes only its own plugin, so the other one stays on the CIC.
 | --- | --- | --- |
 | CarPlay | Android Auto | Press **Disconnect** in CarPlay, wait until it has closed, then open Android Auto. No restart |
 | Android Auto | CarPlay | Press **Connect** in CarPlay and choose **Restart now**. After the restart CarPlay connects by itself |
+
+![Restart page: Android Auto was used. The CIC must restart to open CarPlay. Restart now, Cancel](docs/images/restart.png)
 
 If you open Android Auto while CarPlay still runs, CarPlay closes itself and offers a restart. The picture can freeze until
 then.
