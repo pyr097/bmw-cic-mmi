@@ -3,6 +3,19 @@
 Changes in this fork, compared with [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi). The commit in
 brackets is the original one; its author is kept in the git history.
 
+## 2026.12.31
+
+### Fixed
+
+From [frvnzz](https://github.com/frvnzz/bmw-cic-mmi):
+
+- The Connect button no longer crashes the CIC on Asian software. CarPlay asked the car's navigation for the position straight from the button (`8ff1a5c`).
+
+### Changed
+
+- FAQ: reset the iPhone's network settings when wired CarPlay never starts and the cable is fine (frvnzz, `d0ec128`).
+- READMEs, FAQ and issue forms describe this fork as it is: no on-screen install menu, who makes this version, and how CarPlay works next to Android Auto.
+
 ## 2026.12.30.2
 
 ### Added

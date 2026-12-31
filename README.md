@@ -42,6 +42,7 @@ release 2026.12.19 (30 December 2026), and adds:
 - CarPlay stays on screen when its page comes back just after the picture went.
 - "Video input failed" is shown again when that is the reason nothing appears.
 - If the video helper crashes while a new CarPlay start is waiting, the video chip is restarted before that start.
+- The Connect button no longer crashes CICs with Asian software.
 - The Siri and call microphone waits properly for the speech language on Asian CICs, and Connect works meanwhile.
 - The installer can run again when CarPlay has never been started.
 - CarPlay no longer drops when the CIC corrects its clock during a drive.
