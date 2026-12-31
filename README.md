@@ -94,7 +94,8 @@ Full list, and what was left out and why: [CHANGELOG.md](CHANGELOG.md).
 **CIC HIGH only** (Navigation Professional, option `609`). NBT, NBT EVO, CIC MID and CCC are not supported.
 [Which one do I have?](FAQ.md#which-head-units-work) Wired CarPlay needs iOS 16 or later.
 
-What counts is the CIC's software, not the car model:
+This version is tested in a **BMW E92 330d from 2010**. What counts is the CIC's software, not the car model. The list comes from
+the original project and the forks in here:
 
 | CIC software | CarPlay |
 |---|---|
