@@ -90,7 +90,8 @@ The side you drive on comes from the car's coding the first time. If CarPlay's d
 ### Which Wi-Fi adapter do I need for wireless?
 
 One with the Realtek **RTL8821CU** chip, such as the TP-Link Archer T2UB Nano or T600UB Nano.
-[`cpl/README.md`](cpl/README.md#wireless) lists the ones people have tried. Other chips, including newer Wi-Fi 6 ones such as the RTL8851BU in the TP-Link Archer TX10UB Nano, do not work: Connect shows "Wi-Fi dongle failed".
+[`cpl/README.md`](cpl/README.md#wireless) lists the ones people have tried. Other chips, including newer Wi-Fi 6 ones
+such as the RTL8851BU in the TP-Link Archer TX10UB Nano, do not work: Connect shows "Wi-Fi dongle failed".
 
 ### Why does wireless stay at "Connecting" after pairing?
 

@@ -65,7 +65,7 @@ Compared with the original's release 2026.12.19, which is all in here:
 - **MODE button** on the steering wheel can control CarPlay, for example next and previous track (off by default)
 - **Held buttons** (MODE and the scroll wheel) act after 0.7 s, not only when let go
 - **Wi-Fi channel** 36 or 149, for iPhones that do not see channel 36
-- **Comes back after a warning** that closed CarPlay's page, such as the key warning (`B1107-501-1123B`, `1123O` and `1123S`, not tested in a car)
+- **Comes back after a warning** that closed CarPlay's page, such as the key warning ([on B1107 and B1203 software](cpl/README.md#cic-messages-over-carplay), not tested in a car)
 - **Dock on the driver's side:** taken from the car's coding
 - **More CIC versions:** `CIC_L5 B1107-501-1123B`, `1123R` and `B1203-490-1203A` (Rolls-Royce) and `B1107-501-1123G` (F20), not tested in a car
 - **Builds on Windows** ([how](cpl/README.md#building-on-windows))
@@ -108,8 +108,8 @@ the original project and the forks in here:
 | B0909-500-0920E, B1003, B1009, B1103 | Works, not recommended: if the USB link hangs, the CIC may need a restart |
 | B1008, B1108-520, B0903 | Not supported: update the CIC first |
 
-The exact versions are in the [full list](cpl/README.md#supported-hmimain-builds). Wireless needs a USB dongle: a
-TP-Link Archer T2UB Nano or T600UB Nano is tested ([guide](cpl/README.md#wireless)).
+The exact versions are in the [full list](cpl/README.md#supported-hmimain-builds). Wireless needs a USB dongle: the
+TP-Link Archer T2UB Nano and T600UB Nano work, and [a few others](cpl/README.md#wireless).
 
 ## More plugins for your CIC
 

@@ -249,8 +249,9 @@ where CarPlay was black with it, the switch does nothing: CarPlay runs as withou
 
 Some messages (the key warning, for example) close CarPlay's page and leave the CIC's own screen behind. CarPlay comes back
 by itself once such a message is gone, with or without this setting, unless you went elsewhere in the meantime. This needs
-an HmiMain the plugin knows the messages of (B1107 and B1203 so far): `plugin.log` says `CIC messages: CarPlay comes back
-after one that closed it` with 0 there.
+an HmiMain whose message code the plugin knows. Checked on a PC against BMW's files, not in a car: B1107-501-1121A, 1123B,
+1123L, 1123O, 1123R and 1123S, and B1203-490-1135A, 1143A, 1203A and 1207A. On other builds the plugin looks for itself:
+`plugin.log` says `CIC messages: CarPlay comes back after one that closed it` with 0 where it works.
 
 ## Languages
 

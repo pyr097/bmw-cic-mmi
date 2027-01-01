@@ -24,7 +24,7 @@ body:
     attributes:
       label: Release
       description: The release you installed.
-      placeholder: "2026.12.30.2"
+      placeholder: "2027.1.1.1"
     validations:
       required: true
   - type: input
@@ -74,7 +74,7 @@ body:
       description: >-
         Zip only the files named below and attach the .zip here.
         The files the [FAQ](https://github.com/pyr097/bmw-cic-mmi/blob/main/FAQ.md#what-do-i-put-in-an-issue)
-        lists, with logging on.
+        lists, with logging on. Leave the `core` folder out, it may hold private data.
         Uninstaller: `CPLRECOVERY.TXT`.
         No call or Siri audio: only `CPLINSTALL.TXT`, attached as it is.
     validations:

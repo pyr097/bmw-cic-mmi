@@ -9,13 +9,17 @@ brackets is the original one; its author is kept in the git history.
 
 - Support for the Rolls-Royce HmiMain `CIC_L5 B1107-501-1123R` Build 43 (front units), with the DSP image `2363004`. Every address was checked against BMW's HmiMain of this build, but it was not tested in a car. CarPlay comes back after a CIC message there too.
 
+### Changed
+
+- READMEs: CarPlay comes back after a CIC message on more builds than written for 2027.1.1, `B1107-501-1121A` and `1123L` and `B1203-490-1135A`, `1143A` and `1207A` among them. The code is the same.
+
 ## 2027.1.1
 
 All from [frvnzz](https://github.com/frvnzz/bmw-cic-mmi), none of it in a release there yet. Not tested in a car.
 
 ### Fixed
 
-- CarPlay comes back by itself after a CIC message that closed its page, such as the key warning, unless you went elsewhere meanwhile. Only on HmiMain `B1107-501-1123B`, `1123O`, `1123S` and `B1203-490-1203A` (`b5f3a93`, `1a3a90c`, `feae649`).
+- CarPlay comes back by itself after a CIC message that closed its page, such as the key warning, unless you went elsewhere meanwhile. On HmiMain B1107 and B1203 (the builds checked are in [cpl/README.md](cpl/README.md#cic-messages-over-carplay)) (`b5f3a93`, `1a3a90c`, `feae649`).
 - Cars with rear seat entertainment: CarPlay's music was silent while a rear seat was on AUX front. That seat's AUX is released when CarPlay starts (`e9ed558`).
 - A failed copy to the flash, or a car switched off during it, no longer leaves a cut-off plugin. A flash that cannot be written no longer restarts the CIC at every install (`3291018`, `8e10962`, `55d8b4d`).
 - The microphone works on HmiMain `B1107-501-1123B` (F10) when the CIC has no voice for its menu language (`d4d992b`).
