@@ -3,6 +3,12 @@
 Changes in this fork, compared with [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi). The commit in
 brackets is the original one; its author is kept in the git history.
 
+## 2027.1.1.1
+
+### Added
+
+- Support for the Rolls-Royce HmiMain `CIC_L5 B1107-501-1123R` Build 43 (front units), with the DSP image `2363004`. Every address was checked against BMW's HmiMain of this build, but it was not tested in a car. CarPlay comes back after a CIC message there too.
+
 ## 2027.1.1
 
 All from [frvnzz](https://github.com/frvnzz/bmw-cic-mmi), none of it in a release there yet. Not tested in a car.

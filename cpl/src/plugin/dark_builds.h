@@ -226,6 +226,21 @@ static const DarkCode kDarkCodeL5_1123B[] = {
     {0x08d14098UL, 0xa6, 0xe98ef3e2u},    /* message / stream: send */
     {0x0820c380UL, 0x14, 0xed2848d2u},    /* message: end */
 };
+/* CIC_L5 B1107-501-1123R Build 43 - Rev:73237 */
+static const DarkCode kDarkCodeL5_1123R[] = {
+    {0x08cc1318UL, 0x3a, 0x983eb645u},    /* proxy getter */
+    {0x08cc2804UL, 0x78, 0x163c6e6cu},    /* beam: its own Get (mode 0) / the u16 writer (1, 2) */
+    {0x08cc289cUL, 0xc2, 0xa56a334bu},    /* beam handler (vtable word 8) */
+    {0x08d14e94UL, 0x12, 0xbfdf614bu},    /* valid getter */
+    {0x08d15218UL, 0x128, 0xed471da6u},   /* tell me of changes (vtable word 15) */
+    {0x08cc9c54UL, 0x82, 0x77f3c29cu},    /* day handler (vtable word 8) */
+    {0x08d14d30UL, 0x16, 0x6c3f4727u},    /* add a function to a proxy */
+    {0x08d140c8UL, 0x56, 0x7cdc3760u},    /* its vtable word 5 */
+    {0x08d198f4UL, 0x2a, 0x8bc69e75u},    /* message: make */
+    {0x08d15398UL, 0xc2, 0xa4112d55u},    /* message: address / stream: open */
+    {0x08d15480UL, 0xa6, 0xe98ef3e2u},    /* message / stream: send */
+    {0x0820c560UL, 0x14, 0xed2848d2u},    /* message: end */
+};
 /* CIC_L5 B1203-490-1203A Build 75 - Rev:71366(+LC) */
 static const DarkCode kDarkCodeL5_1203A[] = {
     {0x08ccca78UL, 0x3a, 0x983eb645u},    /* proxy getter */
@@ -449,6 +464,7 @@ static DarkBuild kDarkBuilds[] = {
     {"B1203-490-1215A (F-series China)", kDarkCode1215A, 3564, 12812, 128, 124, 88, 2, 52, 0},
     {"L5 B1107-501-1121A (Rolls-Royce)", kDarkCodeL5_1121A, 3564, 12812, 128, 124, 88, 2, 52, 0},
     {"L5 B1107-501-1123B (Rolls-Royce China)", kDarkCodeL5_1123B, 3564, 12812, 128, 124, 88, 2, 52, 0},
+    {"L5 B1107-501-1123R (Rolls-Royce)", kDarkCodeL5_1123R, 3564, 12812, 128, 124, 88, 2, 52, 0},
     {"L5 B1203-490-1203A (Rolls-Royce China)", kDarkCodeL5_1203A, 3564, 12812, 128, 124, 88, 2, 52, 0},
     {"L5 B1203-490-1207A (Rolls-Royce China)", kDarkCodeL5_1207A, 3564, 12812, 128, 124, 88, 2, 52, 0},
     {"B1009-500-1023BJ (Build 106)", kDarkCode1023BJ, 3564, 12244, 128, 124, 88, 2, 52, 1},

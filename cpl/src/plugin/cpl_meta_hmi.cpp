@@ -153,6 +153,10 @@ const MetaBuild kMetaBuilds[] = {
     {"L5 B1203-490-1203A", 0x091cb644UL, 0x091cafb4UL,
      0x089c094cUL, 0x089c134cUL, 4, 0x089a9048UL,
      0x0918ddb8UL, 0x08995f5cUL, 0x0899c1acUL, 0x08248fbcUL, 0x08249004UL, 0x0899cd94UL, 0x440, 0, 0, 0, 0, 0, 0, 0},
+    /* CIC_L5 B1107-501-1123R Build 43, ported from the L5 1207A */
+    {"L5 B1107-501-1123R", 0x091b9ce4UL, 0x091b9654UL,
+     0x089b5ad4UL, 0x089b64d4UL, 4, 0x0899e1dcUL,
+     0x0917c5a0UL, 0x0898b0f8UL, 0x08991348UL, 0x08246b24UL, 0x08246b6cUL, 0x08991f30UL, 0x440, 0, 0, 0, 0, 0, 0, 0},
     /* CIC_L5 B1203-490-1207A Build 77, ported by hmi_meta.py */
     {"L5 B1203-490-1207A", 0x091cb978UL, 0x091cb2e8UL,
      0x089c09c4UL, 0x089c13c4UL, 4, 0x089a90c0UL,

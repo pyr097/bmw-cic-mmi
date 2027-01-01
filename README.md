@@ -67,7 +67,7 @@ Compared with the original's release 2026.12.19, which is all in here:
 - **Wi-Fi channel** 36 or 149, for iPhones that do not see channel 36
 - **Comes back after a warning** that closed CarPlay's page, such as the key warning (`B1107-501-1123B`, `1123O` and `1123S`, not tested in a car)
 - **Dock on the driver's side:** taken from the car's coding
-- **More CIC versions:** `CIC_L5 B1107-501-1123B` and `B1203-490-1203A` (Rolls-Royce) and `B1107-501-1123G` (F20), not tested in a car
+- **More CIC versions:** `CIC_L5 B1107-501-1123B`, `1123R` and `B1203-490-1203A` (Rolls-Royce) and `B1107-501-1123G` (F20), not tested in a car
 - **Builds on Windows** ([how](cpl/README.md#building-on-windows))
 
 **More robust**
