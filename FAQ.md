@@ -82,13 +82,15 @@ installer replaces only what changed, and keeps your settings and paired phones.
 old stick has to be changed on the new one too. Auto-open follows the stick: with `CPLSET/autostart.off` there, as the stick
 comes, it is off after an update.
 
+The side you drive on comes from the car's coding the first time. If CarPlay's dock is on the wrong side, put a file
+`drive.txt` in `CPLSET/` on the stick once, with `0` (left-hand drive) or `1` (right-hand drive), and install again.
+
 ## CarPlay
 
 ### Which Wi-Fi adapter do I need for wireless?
 
-One with the Realtek **RTL8821CU** chip, such as the TP-Link Archer T2UB Nano or T600UB Nano. Other RTL8821CU adapters
-are only recognised with certain USB IDs, see [`cpl/README.md`](cpl/README.md#wireless). Other chips, including newer
-Wi-Fi 6 ones such as the RTL8851BU in the TP-Link Archer TX10UB Nano, do not work: Connect shows "Wi-Fi dongle failed".
+One with the Realtek **RTL8821CU** chip, such as the TP-Link Archer T2UB Nano or T600UB Nano.
+[`cpl/README.md`](cpl/README.md#wireless) lists the ones people have tried. Other chips, including newer Wi-Fi 6 ones such as the RTL8851BU in the TP-Link Archer TX10UB Nano, do not work: Connect shows "Wi-Fi dongle failed".
 
 ### Why does wireless stay at "Connecting" after pairing?
 
@@ -132,8 +134,9 @@ If you remove one, the other stays. Installing it again afterwards is recommende
 - Car, year, HmiMain build (from `CPLOGS/plugin.log`, see [Which head units work?](#which-head-units-work)), DSP image (the `IMAGE` line in `CPLINSTALL.TXT`), and the release
   you installed.
 - Phone model and OS version, wired or wireless, and which adapter.
-- `CICINFO.TXT`, `CPLINSTALL.TXT` and the `CPLOGS/` folder from the stick, after plugging it in once more following the
-  problem. Logging is on unless you turned it off in Settings or removed `CPLSET/logs.on` before installing.
+- `CICINFO.TXT`, `CPLINSTALL.TXT` and the newest folder in `CPLOGS/` from the stick, after plugging it in once more
+  following the problem. Leave its `core` folder out: it holds crash dumps of BMW's software, which are big and may contain
+  private data. Logging is on unless you turned it off in Settings or removed `CPLSET/logs.on` before installing.
 - If the progress screen did not appear: `CPLSPLASH.TXT` too.
 
 Do not attach `fs0.img`, private keys or certificates.

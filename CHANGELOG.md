@@ -3,6 +3,33 @@
 Changes in this fork, compared with [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi). The commit in
 brackets is the original one; its author is kept in the git history.
 
+## 2027.1.1
+
+All from [frvnzz](https://github.com/frvnzz/bmw-cic-mmi), none of it in a release there yet. Not tested in a car.
+
+### Fixed
+
+- CarPlay comes back by itself after a CIC message that closed its page, such as the key warning, unless you went elsewhere meanwhile. Only on HmiMain `B1107-501-1123B`, `1123O`, `1123S` and `B1203-490-1203A` (`b5f3a93`, `1a3a90c`, `feae649`).
+- Cars with rear seat entertainment: CarPlay's music was silent while a rear seat was on AUX front. That seat's AUX is released when CarPlay starts (`e9ed558`).
+- A failed copy to the flash, or a car switched off during it, no longer leaves a cut-off plugin. A flash that cannot be written no longer restarts the CIC at every install (`3291018`, `8e10962`, `55d8b4d`).
+- The microphone works on HmiMain `B1107-501-1123B` (F10) when the CIC has no voice for its menu language (`d4d992b`).
+- The log no longer says that a send to the wireless dongle has waited 4294967292 ms (`4171cb4`).
+
+### Added
+
+- Support for the Rolls-Royce HmiMain `CIC_L5 B1203-490-1203A` Build 75 (`2614a83`).
+- The side CarPlay puts its dock on comes from the car's coding, when the CIC has no `drive.txt` yet. The stick has none any more, so an update keeps the side that is set (`de82859`).
+
+### Changed
+
+- The iPhone no longer sends the cover of every track, about 100 KB that nothing showed. On wireless that shared the link with the music (`a50e7a1`).
+- BMW's crash dumps that are on the stick already are not copied to it again (`4bfa7aa`).
+- READMEs and FAQ: a table of the Wi-Fi dongles people have tried, and leave the `core` folder out of an issue (`6526cd7`, `6181da3`, `35c830e`).
+
+### Left out
+
+- Deleting BMW's crash dumps from the install menu (`f4c40d0`, `f9abd7c`, `836dd3e`): the stick here has no install menu.
+
 ## 2026.12.31
 
 ### Fixed

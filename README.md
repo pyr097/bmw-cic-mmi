@@ -65,7 +65,9 @@ Compared with the original's release 2026.12.19, which is all in here:
 - **MODE button** on the steering wheel can control CarPlay, for example next and previous track (off by default)
 - **Held buttons** (MODE and the scroll wheel) act after 0.7 s, not only when let go
 - **Wi-Fi channel** 36 or 149, for iPhones that do not see channel 36
-- **More CIC versions:** `CIC_L5 B1107-501-1123B` (Rolls-Royce) and `B1107-501-1123G` (F20), both not tested in a car
+- **Comes back after a warning** that closed CarPlay's page, such as the key warning (`B1107-501-1123B`, `1123O` and `1123S`, not tested in a car)
+- **Dock on the driver's side:** taken from the car's coding
+- **More CIC versions:** `CIC_L5 B1107-501-1123B` and `B1203-490-1203A` (Rolls-Royce) and `B1107-501-1123G` (F20), not tested in a car
 - **Builds on Windows** ([how](cpl/README.md#building-on-windows))
 
 **More robust**
@@ -73,6 +75,8 @@ Compared with the original's release 2026.12.19, which is all in here:
 - Connect no longer crashes CICs with Asian software
 - CarPlay no longer drops when the CIC corrects its clock during a drive
 - The microphone waits properly for the speech language on Asian CICs
+- A failed or interrupted install does not leave a half-written plugin on the CIC
+- Music plays when a rear seat was left on AUX (rear seat entertainment)
 - Several crashes and memory errors are gone, for example when choosing a phone during a call
 - Safer pairing code, and fuzz tests for the code that takes input from the phone
 
